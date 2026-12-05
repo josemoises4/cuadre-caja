@@ -68,7 +68,7 @@ function escaparHTML(valor) {
 }
 
 let cuadreEnEdicion = null;
-
+let bonoModificadoManualmente = false;
 
 /* =========================
    FILAS DINÁMICAS
@@ -273,14 +273,16 @@ function updateCalculations() {
 
         // BONO AUTOMÁTICO
         const total = getValue('total-ventas');
+        const inputBono = document.getElementById('bono');
 
-        if (total >= 9000) {
-            const bono = Math.floor(total * 0.005 * 100) / 100;
-            document.getElementById('bono').value = bono.toFixed(2);
-        } else {
-            document.getElementById('bono').value = '';
+        if (!bonoModificadoManualmente) {
+            if (total >= 9000) {
+                const bono = Math.floor(total * 0.005 * 100) / 100;
+                inputBono.value = bono.toFixed(2);
+            } else {
+                inputBono.value = '';
+            }
         }
-
     /* -------- OTROS GASTOS -------- */
 
     const totalGastosOtros =
@@ -538,12 +540,23 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCalculations();
 });
 
+// Detectar modificación manual del bono
+const inputBono = document.getElementById('bono');
+
+if (inputBono) {
+    inputBono.addEventListener('input', () => {
+        bonoModificadoManualmente = true;
+        updateCalculations();
+    });
+}
+
 
 /* =========================
    LIMPIEZA TOTAL
 ========================= */
 
 function limpiarTodo() {
+    bonoModificadoManualmente = false;
     cuadreEnEdicion = null;
 
     restaurarFilasIniciales();
