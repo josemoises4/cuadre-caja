@@ -3,35 +3,172 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176b45">
     <title>Clientes - ARTIKA</title>
     <link rel="stylesheet" href="css/clientes.css">
 </head>
 <body>
-        <!-- SIDEBAR -->
-    <div class="sidebar">
-        <div class="logo-box">
-            <img src="img/artika-logo.png" alt="LOGO ARTIKA">
-        </div>
-
-        <ul class="user-list">
-            <li class="user-name has-submenu" id="btn-reparto">
-                REPARTO
-                <span class="arrow">▸</span>
-            </li>
-
-            <ul class="submenu" id="submenu-reparto">
-                <li class="submenu-item">
-                    <a href="productos.html">PRODUCTOS</a>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo-box">
+                <img src="img/artika-logo.png" alt="LOGO ARTIKA">
+            </div>
+            <ul class="user-list">
+                <li class="user-name has-submenu open" id="btn-reparto">
+                    REPARTO <span class="arrow">▾</span>
                 </li>
-                <li class="submenu-item">
-                    <a href="index.html">CUADRE DIGITAL</a>
-                </li>
-                <li class="submenu-item">
-                    <a href="clientes.html">CLIENTES</a>
-                </li>
+                <ul class="submenu open" id="submenu-reparto">
+                    <li class="submenu-item"><a href="productos.html">PRODUCTOS</a></li>
+                    <li class="submenu-item"><a href="index.html">CUADRE DIGITAL</a></li>
+                    <li class="submenu-item active"><a href="clientes.html">CLIENTES</a></li>
+                </ul>
             </ul>
-        </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">ARTIKA / REPARTO</p>
+                    <h1>Gestión de clientes</h1>
+                    <p class="subtitle">Administra y sincroniza tus clientes desde tu laptop o teléfono.</p>
+                </div>
+                <button id="btn-cerrar-sesion" class="button button-light hidden" type="button">Cerrar sesión</button>
+            </header>
+
+            <section id="login-panel" class="panel login-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Iniciar sesión</h2>
+                        <p>Ingresa con el usuario que creaste en Supabase.</p>
+                    </div>
+                </div>
+                <form id="form-login" class="login-form">
+                    <label>Correo electrónico
+                        <input id="login-email" type="email" autocomplete="username" required placeholder="tu correo">
+                    </label>
+                    <label>Contraseña
+                        <input id="login-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+                    </label>
+                    <button class="button button-primary" type="submit">Ingresar</button>
+                    <p id="login-error" class="message error hidden" role="alert"></p>
+                </form>
+            </section>
+
+            <div id="app-panel" class="hidden">
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-label">Clientes registrados</span>
+                        <strong id="total-clientes">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-label">Estado de conexión</span>
+                        <strong class="connection-status"><span class="status-dot"></span> Conectado</strong>
+                    </article>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Importar desde Excel</h2>
+                            <p>Selecciona un archivo .xlsx o .xls con los encabezados de tu plantilla.</p>
+                        </div>
+                    </div>
+                    <div class="import-row">
+                        <label class="file-picker">
+                            <span>Seleccionar archivo Excel</span>
+                            <input id="archivo-excel" type="file" accept=".xlsx,.xls">
+                        </label>
+                        <span id="nombre-archivo" class="file-name">Ningún archivo seleccionado</span>
+                        <button id="btn-importar" class="button button-primary" type="button" disabled>Importar clientes</button>
+                    </div>
+                    <p class="hint">Los códigos que ya existan en la base de datos se omitirán; no se sobrescribirán sus datos.</p>
+                    <div id="preview-importacion" class="preview hidden"></div>
+                    <p id="import-message" class="message hidden" role="status"></p>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="form-title">Registrar cliente</h2>
+                            <p>Completa los datos del cliente. El código es obligatorio y debe ser único.</p>
+                        </div>
+                    </div>
+                    <form id="form-cliente" class="client-form">
+                        <input type="hidden" id="cliente-id">
+                        <label>Código *
+                            <input id="codigo" required maxlength="60" placeholder="ART0212">
+                        </label>
+                        <label>DNI/RUC
+                            <input id="dni_ruc" maxlength="30" placeholder="Documento">
+                        </label>
+                        <label class="field-wide">Cliente *
+                            <input id="cliente" required maxlength="180" placeholder="Nombre del cliente">
+                        </label>
+                        <label>Distrito
+                            <input id="distrito" maxlength="120">
+                        </label>
+                        <label>Vendedor
+                            <input id="vendedor" maxlength="120">
+                        </label>
+                        <label class="field-wide">Ubicación (enlace de Google Maps)
+                            <input id="ubicacion" type="url" placeholder="https://maps.app.goo.gl/...">
+                        </label>
+                        <label>Referencia
+                            <input id="referencia" maxlength="250">
+                        </label>
+                        <label>Por orden
+                            <input id="por_orden" maxlength="120">
+                        </label>
+                        <label>Día de la semana
+                            <input id="dia_semana" maxlength="30" placeholder="MARTES">
+                        </label>
+                        <div class="form-group">
+                            <label for="chofer">Chofer</label>
+                            <select id="chofer" name="chofer">
+                                <option value="">Seleccione un chofer</option>
+                                <option value="LIZARDO">LIZARDO</option>
+                                <option value="LENIN">LENIN</option>
+                                <option value="ELVIS">ELVIS</option>
+                            </select>
+                        </div>
+                        <div class="form-actions field-wide">
+                            <button id="btn-guardar" class="button button-primary" type="submit">Guardar cliente</button>
+                            <button id="btn-cancelar-edicion" class="button button-light hidden" type="button">Cancelar edición</button>
+                            <span id="form-message" class="message hidden" role="status"></span>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel">
+                    <div class="list-heading">
+                        <div>
+                            <h2>Listado de clientes</h2>
+                            <p>Los registros se mantienen sincronizados entre tus dispositivos.</p>
+                        </div>
+                        <input id="buscar-cliente" class="search-input" type="search" placeholder="Buscar por código, DNI o cliente...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Código</th><th>DNI/RUC</th><th>Cliente</th><th>Distrito</th>
+                                    <th>Vendedor</th><th>Ubicación</th><th>Referencia</th><th>Por orden</th>
+                                    <th>Día</th><th>Chofer</th><th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-clientes">
+                                <tr><td colspan="11" class="empty-cell">Cargando clientes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="list-message" class="message hidden" role="status"></p>
+                </section>
+            </div>
+        </main>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="js/clientes.js"></script>
 </body>
 </html>

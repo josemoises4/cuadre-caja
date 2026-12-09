@@ -1,0 +1,670 @@
+/* =====================================================
+   1. VARIABLES Y CONFIGURACIÓN GENERAL
+   ===================================================== */
+
+:root {
+    /* Colores principales */
+    --blue: #3d85c6;
+    --blue-dark: #2f6ea6;
+    --blue-active: #255a8a;
+    --blue-sidebar: #1f3c88;
+    --blue-soft: #eef6ff;
+    --blue-table: #9fc5e8;
+
+    /* Colores secundarios */
+    --red: #e00000;
+    --red-soft: #ea9999;
+    --red-hover: #e17f7f;
+    --red-active: #d46a6a;
+
+    /* Colores generales */
+    --ink: #333333;
+    --muted: #68756d;
+    --line: #dddddd;
+    --surface: #ffffff;
+    --page: #f5f5f5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink);
+    background: var(--page);
+}
+
+
+/* =====================================================
+   2. ESTRUCTURA PRINCIPAL
+   ===================================================== */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    width: 100%;
+    max-width: 1600px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 30px;
+    background: var(--page);
+}
+
+
+/* =====================================================
+   3. BARRA LATERAL
+   ===================================================== */
+
+.sidebar {
+    width: 235px;
+    flex: 0 0 235px;
+    padding: 22px 14px;
+    color: white;
+    background: var(--blue-sidebar);
+}
+
+/* Contenedor del logo */
+.logo-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 86px;
+    margin-bottom: 28px;
+}
+
+.logo-box img {
+    max-width: 165px;
+    max-height: 75px;
+    object-fit: contain;
+}
+
+/* Menú principal */
+.user-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.user-name {
+    padding: 13px 12px;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.arrow {
+    float: right;
+}
+
+/* Submenú */
+.submenu {
+    display: none;
+    margin: 0;
+    padding: 5px 0 0 10px;
+    list-style: none;
+}
+
+.submenu.open {
+    display: block;
+}
+
+.submenu-item a {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 6px;
+    color: #dce9e1;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.submenu-item a:hover,
+.submenu-item.active a {
+    color: white;
+    background: rgba(255, 255, 255, 0.13);
+}
+
+
+/* =====================================================
+   4. ENCABEZADO DE LA PÁGINA
+   ===================================================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: var(--blue-sidebar);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(25px, 3vw, 34px);
+    color: var(--blue-sidebar);
+}
+
+h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--blue-sidebar);
+}
+
+.subtitle,
+.panel-heading p,
+.list-heading p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   5. PANELES Y CONTENEDORES
+   ===================================================== */
+
+.panel {
+    margin-bottom: 20px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(24, 55, 37, 0.035);
+}
+
+.panel-heading,
+.list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+/* Panel de inicio de sesión */
+.login-panel {
+    max-width: 520px;
+}
+
+.login-form {
+    display: grid;
+    gap: 14px;
+}
+
+
+/* =====================================================
+   6. FORMULARIOS E INPUTS
+   ===================================================== */
+
+label {
+    display: grid;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 7px;
+    color: var(--ink);
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* Efecto al seleccionar un campo */
+input:focus {
+    outline: 2px solid var(--blue-soft);
+    border-color: var(--blue);
+}
+
+/* Formulario de clientes */
+.client-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Campos que ocupan dos columnas */
+.field-wide {
+    grid-column: span 2;
+}
+
+/* Botones del formulario */
+.form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 3px;
+}
+
+
+/* =====================================================
+   7. BOTONES
+   ===================================================== */
+
+.button {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+/* Botón deshabilitado */
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Botón principal */
+.button-primary {
+    color: white;
+    background: var(--blue);
+}
+
+.button-primary:hover {
+    background: var(--blue-dark);
+}
+
+/* Botón secundario */
+.button-light {
+    color: var(--ink);
+    background: #eeeeee;
+}
+
+/* Botón de peligro */
+.button-danger {
+    padding: 8px 10px;
+    color: white;
+    background: var(--red-soft);
+}
+
+.button-danger:hover {
+    background: var(--red-hover);
+}
+
+
+/* =====================================================
+   8. ESTADÍSTICAS
+   ===================================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    padding: 17px 20px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+}
+
+.stat-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-card strong {
+    font-size: 24px;
+}
+
+/* Estado de conexión con Supabase */
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--blue-sidebar);
+    font-size: 16px !important;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #20a464;
+}
+
+
+/* =====================================================
+   9. IMPORTACIÓN DE EXCEL
+   ===================================================== */
+
+.import-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Selector de archivo */
+.file-picker {
+    display: inline-flex;
+    padding: 11px 14px;
+    border: 1px dashed var(--blue);
+    border-radius: 7px;
+    color: var(--blue-dark);
+    cursor: pointer;
+}
+
+.file-picker input {
+    display: none;
+}
+
+/* Nombre del archivo y textos de ayuda */
+.file-name,
+.hint {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.hint {
+    margin: 12px 0 0;
+}
+
+/* Vista previa de importación */
+.preview {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--blue-sidebar);
+    background: var(--blue-soft);
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   10. MENSAJES Y NOTIFICACIONES
+   ===================================================== */
+
+.message {
+    margin: 12px 0 0;
+    font-size: 13px;
+}
+
+.message.success {
+    color: #218838;
+}
+
+.message.error {
+    color: var(--red);
+}
+
+/* Ocultar elementos */
+.hidden {
+    display: none !important;
+}
+
+
+/* =====================================================
+   11. BUSCADOR Y LISTADO DE CLIENTES
+   ===================================================== */
+
+.list-heading {
+    align-items: end;
+}
+
+.search-input {
+    max-width: 340px;
+}
+
+/* Contenedor con desplazamiento horizontal */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+
+/* =====================================================
+   12. TABLA DE CLIENTES
+   ===================================================== */
+
+table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    background: white;
+    font-size: 12px;
+}
+
+/* Encabezados */
+th {
+    color: #222222;
+    background: var(--blue-table);
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* Celdas */
+th,
+td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+/* Última fila sin borde inferior */
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Efecto al pasar el cursor por una fila */
+tbody tr:hover {
+    background: var(--blue-soft);
+}
+
+/* Enlaces dentro de la tabla */
+td a {
+    color: var(--blue-dark);
+}
+
+
+/* =====================================================
+   13. ACCIONES DE LA TABLA
+   ===================================================== */
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* Botón editar */
+.action-edit {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    color: white;
+    background: var(--blue);
+    cursor: pointer;
+}
+
+.action-edit:hover {
+    background: var(--blue-dark);
+}
+
+/* Celda cuando no hay clientes */
+.empty-cell {
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* =====================================================
+   14. DISEÑO RESPONSIVE: TABLETS
+   ===================================================== */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 190px;
+        flex-basis: 190px;
+    }
+
+    .main-content {
+        padding: 22px 18px;
+    }
+
+    .client-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =====================================================
+   15. DISEÑO RESPONSIVE: CELULARES
+   ===================================================== */
+
+@media (max-width: 620px) {
+
+    /* La estructura pasa a una sola columna */
+    .layout {
+        display: block;
+    }
+
+    /* Menú superior */
+    .sidebar {
+        width: 100%;
+        padding: 10px 14px;
+    }
+
+    .logo-box {
+        min-height: 50px;
+        margin: 0 0 8px;
+    }
+
+    .logo-box img {
+        max-height: 45px;
+    }
+
+    .user-list {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .user-name {
+        white-space: nowrap;
+    }
+
+    .submenu {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0;
+    }
+
+    .submenu-item a {
+        padding: 10px 8px;
+        font-size: 11px;
+    }
+
+    /* Contenido principal */
+    .main-content {
+        padding: 20px 12px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    /* Estadísticas */
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-card {
+        padding: 13px;
+    }
+
+    .stat-card strong {
+        font-size: 19px;
+    }
+
+    /* Formulario */
+    .client-form {
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+    }
+
+    .field-wide {
+        grid-column: span 2;
+    }
+
+    /* Buscador y listado */
+    .list-heading {
+        display: grid;
+        align-items: stretch;
+    }
+
+    .search-input {
+        max-width: none;
+    }
+
+    /* Importación de Excel */
+    .import-row {
+        align-items: stretch;
+    }
+
+    .file-picker,
+    .import-row .button {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .file-name {
+        width: 100%;
+    }
+}
+/* =========================
+   SELECT DE CHOFER
+========================= */
+
+#chofer {
+    width: 100%;
+    height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #fff;
+    font-size: 14px;
+    color: #333;
+    box-sizing: border-box;
+}
+
+#chofer:focus {
+    border-color: #3d85c6;
+    box-shadow: 0 0 0 3px #eef6ff;
+    outline: none;
+}
