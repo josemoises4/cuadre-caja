@@ -2,7 +2,7 @@
 
 body {
   margin: 0;
-  padding: 12px;
+  padding: 0px;
   background: #f3f3f3;
   font-family: Calibri, Arial, Helvetica, sans-serif;
   font-size: 13px;
@@ -141,11 +141,8 @@ body {
 
 /* =========================
    LAYOUT + SIDEBAR
+   Estilos del sidebar heredados de global.css
 ========================= */
-body {
-  padding: 10px;
-  background: #f5f5f5;
-}
 
 .layout {
   display: flex;
@@ -158,84 +155,27 @@ body {
   padding: 15px;
 }
 
-.sidebar {
-  width: 220px;
-  background: #1f3c88;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 15px;
-  font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.sidebar img { width: 120px; }
-
-.user-list {
-  list-style: none;
-  padding: 0;
-  margin: 25px 0 0;
-  width: 100%;
-}
-
-.user-name {
-  padding: 12px 15px;
-  border-bottom: 1px solid rgba(255,255,255,0.15);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.user-name:hover {
-  background: rgba(255,255,255,0.12);
-  padding-left: 24px;
-}
-
+/* Alineación del elemento desplegable */
 .has-submenu {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.arrow { transition: transform 0.25s ease; }
-
-.submenu {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  background: rgba(255,255,255,0.05);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
+/* Animación de la flecha */
+.arrow {
+  transition: transform 0.25s ease;
 }
 
-.submenu-item {
-  padding: 11px 28px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  cursor: pointer;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.submenu-item:hover {
-  background: rgba(255,255,255,0.12);
-  padding-left: 36px;
-}
-.submenu-item a {
-  color: inherit;
-  text-decoration: none;
-  display: block;
-  width: 100%;
+.has-submenu.open .arrow {
+  transform: rotate(90deg);
 }
 
-.submenu.open { max-height: 300px; }
-.has-submenu.open .arrow { transform: rotate(90deg); }
-
-/* En pantallas pequeñas el menú pasa arriba para que la tabla tenga espacio */
+/* Responsive del contenido */
 @media (max-width: 767px) {
-  body { padding: 5px; }
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; padding-bottom: 10px; }
-  .container { padding: 8px 0; }
+  .container {
+    padding: 8px 0;
+  }
 }
 
 /* =========================
@@ -306,7 +246,6 @@ body {
   height: auto;
   display: block;
 }
-
 /* =========================
    DATOS DEL CLIENTE (pantalla)
 ========================= */

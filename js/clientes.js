@@ -9,6 +9,10 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const campos = ['codigo', 'dni_ruc', 'cliente', 'distrito', 'vendedor',
                 'ubicacion', 'referencia', 'por_orden', 'dia_semana', 'chofer'];
+
+let paginaActual = 1;
+const CLIENTES_POR_PAGINA = 25;
+let ultimaBusqueda = '';
 let clientes = [];
 let filasExcel = [];
 
@@ -42,57 +46,167 @@ function escaparHTML(valor) {
     })[c]);
 }
 
+
 async function cargarClientes() {
-    $('tabla-clientes').innerHTML = '<tr><td colspan="11" class="empty-cell">Cargando clientes...</td></tr>';
-    const { data, error } = await db.from('clientes')
-        .select('*')
-        .order('cliente', { ascending: true })
-        .limit(5000);
+    $('tabla-clientes').innerHTML =
+        '<tr><td colspan="11" class="empty-cell">Cargando clientes...</td></tr>';
 
-    if (error) {
-        $('tabla-clientes').innerHTML = '<tr><td colspan="11" class="empty-cell">No se pudieron cargar los clientes.</td></tr>';
+    try {
+        const tamanoPagina = 1000;
+        const todos = [];
+
+        for (let desde = 0; ; desde += tamanoPagina) {
+            const { data, error } = await db
+                .from('clientes')
+                .select('*')
+                .order('codigo', { ascending: true })
+                .range(desde, desde + tamanoPagina - 1);
+
+            if (error) throw error;
+
+            const pagina = data || [];
+            todos.push(...pagina);
+
+            if (pagina.length < tamanoPagina) break;
+        }
+
+        clientes = todos;
+
+        $('total-clientes').textContent = clientes.length;
+
+        renderizarClientes();
+
+    } catch (error) {
+        $('tabla-clientes').innerHTML =
+            '<tr><td colspan="11" class="empty-cell">No se pudieron cargar los clientes.</td></tr>';
+
         mostrarMensaje('list-message', error.message, 'error');
-        return;
     }
-
-    clientes = data || [];
-    $('total-clientes').textContent = clientes.length;
-    renderizarClientes();
 }
+
+
 function renderizarClientes() {
     const q = $('buscar-cliente').value.trim().toLocaleLowerCase('es');
+
+    // Si cambia la búsqueda, regresar a la primera página.
+    if (q !== ultimaBusqueda) {
+        paginaActual = 1;
+        ultimaBusqueda = q;
+    }
+
     const filtrados = clientes.filter(c =>
         [c.codigo, c.dni_ruc, c.cliente, c.distrito, c.vendedor]
             .some(v => texto(v).toLocaleLowerCase('es').includes(q))
     );
 
-    if (!filtrados.length) {
-        $('tabla-clientes').innerHTML = `<tr><td colspan="11" class="empty-cell">${q ? 'No se encontraron coincidencias.' : 'Todavía no hay clientes registrados.'}</td></tr>`;
-        return;
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(filtrados.length / CLIENTES_POR_PAGINA)
+    );
+
+    if (paginaActual > totalPaginas) {
+        paginaActual = totalPaginas;
     }
 
-    $('tabla-clientes').innerHTML = filtrados.map(c => {
-        const ubicacion = texto(c.ubicacion);
-        const link = /^https?:\/\//i.test(ubicacion)
-            ? `<a href="${escaparHTML(ubicacion)}" target="_blank" rel="noopener">Ver mapa</a>` : '—';
-        return `<tr>
-            <td>${escaparHTML(c.codigo)}</td>
-            <td>${escaparHTML(c.dni_ruc || '—')}</td>
-            <td><strong>${escaparHTML(c.cliente)}</strong></td>
-            <td>${escaparHTML(c.distrito || '—')}</td>
-            <td>${escaparHTML(c.vendedor || '—')}</td>
-            <td>${link}</td>
-            <td>${escaparHTML(c.referencia || '—')}</td>
-            <td>${escaparHTML(c.por_orden || '—')}</td>
-            <td>${escaparHTML(c.dia_semana || '—')}</td>
-            <td>${escaparHTML(c.chofer || '—')}</td>
-            <td><div class="actions">
-                <button class="action-edit" type="button" data-edit="${c.id}">Editar</button>
-                <button class="button-danger" type="button" data-delete="${c.id}">Eliminar</button>
-            </div></td>
-        </tr>`;
-    }).join('');
+    const inicio = (paginaActual - 1) * CLIENTES_POR_PAGINA;
+    const fin = inicio + CLIENTES_POR_PAGINA;
+
+    const clientesPagina = filtrados.slice(inicio, fin);
+
+    if (!filtrados.length) {
+        $('tabla-clientes').innerHTML = `
+            <tr>
+                <td colspan="11" class="empty-cell">
+                    ${q ? 'No se encontraron coincidencias.' : 'Todavía no hay clientes registrados.'}
+                </td>
+            </tr>
+        `;
+    } else {
+        $('tabla-clientes').innerHTML = clientesPagina.map(c => {
+            const ubicacion = texto(c.ubicacion);
+
+            const link = /^https?:\/\//i.test(ubicacion)
+                ? `<a href="${escaparHTML(ubicacion)}" target="_blank" rel="noopener" title="Abrir ubicación en Google Maps">
+                    <img src="img/maps.png" alt="Maps" class="maps-icon">
+                </a>`
+                : '—';
+
+            return `<tr>
+                <td>${escaparHTML(c.codigo)}</td>
+                <td>${escaparHTML(c.dni_ruc || '—')}</td>
+                <td><strong>${escaparHTML(c.cliente)}</strong></td>
+                <td>${escaparHTML(c.distrito || '—')}</td>
+                <td>${escaparHTML(c.vendedor || '—')}</td>
+                <td>${link}</td>
+                <td>${escaparHTML(c.referencia || '—')}</td>
+                <td>${escaparHTML(c.por_orden || '—')}</td>
+                <td>${escaparHTML(c.dia_semana || '—')}</td>
+                <td>${escaparHTML(c.chofer || '—')}</td>
+                <td>
+                    <div class="actions">
+                        <button class="action-edit icon-button" type="button" data-edit="${c.id}" title="Editar cliente">
+                            <img src="img/editar.png" alt="Editar">
+                        </button>
+
+                        <button class="button-danger icon-button" type="button" data-delete="${c.id}" title="Eliminar cliente">
+                            <img src="img/borrar.png" alt="Eliminar">
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Dibujar controles de paginación.
+    const paginacion = $('paginacion-clientes');
+
+    if (paginacion) {
+        paginacion.innerHTML = `
+            <button
+                type="button"
+                class="button button-light"
+                onclick="cambiarPagina(${paginaActual - 1})"
+                ${paginaActual === 1 ? 'disabled' : ''}
+            >
+                Anterior
+            </button>
+
+            <span class="pagination-info">
+                Página ${paginaActual} de ${totalPaginas}
+                · ${filtrados.length} clientes
+            </span>
+
+            <button
+                type="button"
+                class="button button-light"
+                onclick="cambiarPagina(${paginaActual + 1})"
+                ${paginaActual === totalPaginas ? 'disabled' : ''}
+            >
+                Siguiente
+            </button>
+        `;
+    }
 }
+
+function cambiarPagina(pagina) {
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(
+            clientes.filter(c => {
+                const q = $('buscar-cliente').value.trim().toLocaleLowerCase('es');
+
+                return [c.codigo, c.dni_ruc, c.cliente, c.distrito, c.vendedor]
+                    .some(v => texto(v).toLocaleLowerCase('es').includes(q));
+            }).length / CLIENTES_POR_PAGINA
+        )
+    );
+
+    if (pagina < 1 || pagina > totalPaginas) return;
+
+    paginaActual = pagina;
+    renderizarClientes();
+}
+
 function limpiarFormulario() {
     $('form-cliente').reset();
     $('cliente-id').value = '';
@@ -103,11 +217,34 @@ function limpiarFormulario() {
 }
 function cargarEnFormulario(c) {
     $('cliente-id').value = c.id;
-    campos.forEach(k => $(k).value = c[k] ?? '');
+
+    campos.forEach(k => {
+        if (k === 'vendedor') {
+            const select = $('vendedor');
+            const valor = c[k] ?? '';
+
+            // Conservar vendedores antiguos que no estén en las opciones.
+            if (valor && !Array.from(select.options).some(o => o.value === valor)) {
+                const opcion = document.createElement('option');
+                opcion.value = valor;
+                opcion.textContent = valor;
+                select.appendChild(opcion);
+            }
+
+            select.value = valor;
+        } else {
+            $(k).value = c[k] ?? '';
+        }
+    });
+
     $('form-title').textContent = 'Editar cliente';
     $('btn-guardar').textContent = 'Guardar cambios';
     $('btn-cancelar-edicion').classList.remove('hidden');
-    $('form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    $('form-title').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
 }
 
 $('form-login').addEventListener('submit', async e => {
@@ -136,28 +273,71 @@ db.auth.onAuthStateChange((_event, session) => {
 $('form-cliente').addEventListener('submit', async e => {
     e.preventDefault();
     ocultarMensaje('form-message');
+
     const id = $('cliente-id').value;
+    const codigoActual = $('codigo').value;
     const registro = {};
+
     campos.forEach(k => registro[k] = $(k).value.trim());
-    registro.codigo = registro.codigo.toUpperCase();
+
+    // El código nunca se modifica manualmente.
+    delete registro.codigo;
+
     registro.cliente = registro.cliente.toUpperCase();
 
     const boton = $('btn-guardar');
     boton.disabled = true;
+
     try {
         let resultado;
+        let codigoGenerado = codigoActual;
+
         if (id) {
-            resultado = await db.from('clientes').update(registro).eq('id', id);
+            // Actualizar sin modificar el código.
+            resultado = await db
+                .from('clientes')
+                .update(registro)
+                .eq('id', id);
+
         } else {
-            resultado = await db.from('clientes').insert(registro);
+            // Supabase genera automáticamente el código.
+            resultado = await db
+                .from('clientes')
+                .insert(registro)
+                .select('codigo')
+                .single();
+
+            if (!resultado.error) {
+                codigoGenerado = resultado.data.codigo;
+            }
         }
-        if (resultado.error) throw resultado.error;
-        mostrarMensaje('form-message', id ? 'Cliente actualizado.' : 'Cliente registrado.');
+
+        if (resultado.error) {
+            throw resultado.error;
+        }
+
         limpiarFormulario();
+
+        $('buscar-cliente').value = '';
+
+        mostrarMensaje(
+            'form-message',
+            id
+                ? `Cliente ${codigoActual} actualizado correctamente en Supabase.`
+                : `Cliente ${codigoGenerado} registrado correctamente en Supabase.`
+        );
+
         await cargarClientes();
+
     } catch (error) {
-        mostrarMensaje('form-message', error.code === '23505'
-            ? 'Ya existe un cliente con ese código.' : `No se pudo guardar: ${error.message}`, 'error');
+        mostrarMensaje(
+            'form-message',
+            error.code === '23505'
+                ? 'Ya existe un cliente con ese código.'
+                : `No se pudo guardar: ${error.message}`,
+            'error'
+        );
+
     } finally {
         boton.disabled = false;
     }
@@ -166,8 +346,11 @@ $('btn-cancelar-edicion').addEventListener('click', limpiarFormulario);
 $('buscar-cliente').addEventListener('input', renderizarClientes);
 
 $('tabla-clientes').addEventListener('click', async e => {
-    const editId = e.target.dataset.edit;
-    const deleteId = e.target.dataset.delete;
+    const editButton = e.target.closest('[data-edit]');
+    const deleteButton = e.target.closest('[data-delete]');
+
+    const editId = editButton?.dataset.edit;
+    const deleteId = deleteButton?.dataset.delete;
     if (editId) {
         const c = clientes.find(x => x.id === editId);
         if (c) cargarEnFormulario(c);
@@ -278,3 +461,64 @@ $('btn-reparto').addEventListener('click', () => {
     mostrarPanelAutenticado(!!session);
     if (session) await cargarClientes();
 })();
+
+
+$('btn-mi-ubicacion').addEventListener('click', () => {
+
+    const boton = $('btn-mi-ubicacion');
+    const icono = '<img src="img/maps.png" alt="">';
+
+    if (!navigator.geolocation) {
+        alert('Tu navegador no permite obtener la ubicación.');
+        return;
+    }
+
+    boton.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+        posicion => {
+
+            const latitud = posicion.coords.latitude.toFixed(6);
+            const longitud = posicion.coords.longitude.toFixed(6);
+
+            const enlace = `https://maps.google.com/?q=${latitud},${longitud}`;
+
+            $('ubicacion').value = enlace;
+
+            boton.disabled = false;
+
+            mostrarMensaje(
+                'form-message',
+                'Ubicación obtenida correctamente.'
+            );
+        },
+        error => {
+
+            boton.disabled = false;
+
+            alert(
+                'No se pudo obtener tu ubicación. Verifica los permisos del navegador.'
+            );
+
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
+
+
+// Desactivar sugerencias y autocompletado del navegador.
+document.querySelectorAll('form').forEach(form => {
+    form.setAttribute('autocomplete', 'off');
+});
+
+document.querySelectorAll('input, textarea, select').forEach(campo => {
+    if (campo.type === 'password') {
+        campo.setAttribute('autocomplete', 'new-password');
+    } else {
+        campo.setAttribute('autocomplete', 'off');
+    }
+});

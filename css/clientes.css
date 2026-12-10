@@ -1,670 +1,501 @@
+
 /* =====================================================
-   1. VARIABLES Y CONFIGURACIÓN GENERAL
+   ARTIKA CRM - CLIENTES
+   Estilos exclusivos del módulo
+   Requiere global/global.css
    ===================================================== */
-
-:root {
-    /* Colores principales */
-    --blue: #3d85c6;
-    --blue-dark: #2f6ea6;
-    --blue-active: #255a8a;
-    --blue-sidebar: #1f3c88;
-    --blue-soft: #eef6ff;
-    --blue-table: #9fc5e8;
-
-    /* Colores secundarios */
-    --red: #e00000;
-    --red-soft: #ea9999;
-    --red-hover: #e17f7f;
-    --red-active: #d46a6a;
-
-    /* Colores generales */
-    --ink: #333333;
-    --muted: #68756d;
-    --line: #dddddd;
-    --surface: #ffffff;
-    --page: #f5f5f5;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    color: var(--ink);
-    background: var(--page);
-}
 
 
 /* =====================================================
-   2. ESTRUCTURA PRINCIPAL
+   1. LOGIN
    ===================================================== */
 
-.layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-.main-content {
-    width: 100%;
-    max-width: 1600px;
-    min-width: 0;
-    margin: 0 auto;
-    padding: 30px;
-    background: var(--page);
-}
-
-
-/* =====================================================
-   3. BARRA LATERAL
-   ===================================================== */
-
-.sidebar {
-    width: 235px;
-    flex: 0 0 235px;
-    padding: 22px 14px;
-    color: white;
-    background: var(--blue-sidebar);
-}
-
-/* Contenedor del logo */
-.logo-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 86px;
-    margin-bottom: 28px;
-}
-
-.logo-box img {
-    max-width: 165px;
-    max-height: 75px;
-    object-fit: contain;
-}
-
-/* Menú principal */
-.user-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.user-name {
-    padding: 13px 12px;
-    border-radius: 7px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.arrow {
-    float: right;
-}
-
-/* Submenú */
-.submenu {
-    display: none;
-    margin: 0;
-    padding: 5px 0 0 10px;
-    list-style: none;
-}
-
-.submenu.open {
-    display: block;
-}
-
-.submenu-item a {
-    display: block;
-    padding: 11px 12px;
-    border-radius: 6px;
-    color: #dce9e1;
-    font-size: 13px;
-    text-decoration: none;
-    transition: background 0.2s;
-}
-
-.submenu-item a:hover,
-.submenu-item.active a {
-    color: white;
-    background: rgba(255, 255, 255, 0.13);
-}
-
-
-/* =====================================================
-   4. ENCABEZADO DE LA PÁGINA
-   ===================================================== */
-
-.page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-.eyebrow {
-    margin: 0 0 8px;
-    color: var(--blue-sidebar);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-}
-
-h1 {
-    margin: 0;
-    font-size: clamp(25px, 3vw, 34px);
-    color: var(--blue-sidebar);
-}
-
-h2 {
-    margin: 0;
-    font-size: 18px;
-    color: var(--blue-sidebar);
-}
-
-.subtitle,
-.panel-heading p,
-.list-heading p {
-    margin: 7px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-
-/* =====================================================
-   5. PANELES Y CONTENEDORES
-   ===================================================== */
-
-.panel {
-    margin-bottom: 20px;
-    padding: 22px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow: 0 2px 8px rgba(24, 55, 37, 0.035);
-}
-
-.panel-heading,
-.list-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 18px;
-}
-
-/* Panel de inicio de sesión */
 .login-panel {
     max-width: 520px;
+    margin: 35px auto;
 }
 
 .login-form {
-    display: grid;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.login-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.login-form .button {
+    align-self: flex-start;
+    min-width: 130px;
 }
 
 
 /* =====================================================
-   6. FORMULARIOS E INPUTS
+   2. FORMULARIOS Y CAMPOS
    ===================================================== */
 
-label {
-    display: grid;
-    gap: 7px;
-    color: var(--ink);
-    font-size: 13px;
+.client-form label,
+.login-form label,
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #40515a;
+    font-size: 12px;
     font-weight: 700;
 }
 
-input {
+.client-form input,
+.client-form select,
+.login-form input,
+.search-input {
     width: 100%;
     min-width: 0;
-    padding: 11px 12px;
-    border: 1px solid #cccccc;
-    border-radius: 7px;
-    color: var(--ink);
-    background: white;
+    height: 43px;
+    padding: 0 13px;
+    border: 1px solid #dfe6e9;
+    border-radius: 8px;
+    background: #fbfcfd;
+    color: #263740;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
 }
 
-/* Efecto al seleccionar un campo */
-input:focus {
-    outline: 2px solid var(--blue-soft);
+.client-form input:hover,
+.client-form select:hover,
+.login-form input:hover,
+.search-input:hover {
+    border-color: #b7cbd1;
+    background: #fff;
+}
+
+.client-form input:focus,
+.client-form select:focus,
+.login-form input:focus,
+.search-input:focus {
     border-color: var(--blue);
+    outline: none;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(52, 123, 145, 0.12);
 }
 
-/* Formulario de clientes */
+.client-form input::placeholder,
+.login-form input::placeholder,
+.search-input::placeholder {
+    color: #a5b0b5;
+}
+
+.client-form input[readonly] {
+    background: #f1f4f6;
+    color: #7b8991;
+    cursor: not-allowed;
+}
+
 .client-form {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
-/* Campos que ocupan dos columnas */
-.field-wide {
-    grid-column: span 2;
+.client-form .field-wide {
+    grid-column: 1 / -1;
 }
 
-/* Botones del formulario */
+#vendedor,
+#chofer {
+    cursor: pointer;
+}
+
+#vendedor option,
+#chofer option {
+    color: var(--ink);
+    background: #fff;
+}
+
+.ubicacion-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.ubicacion-group input {
+    flex: 1;
+    min-width: 0;
+}
+
 .form-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    padding-top: 3px;
-}
-
-
-/* =====================================================
-   7. BOTONES
-   ===================================================== */
-
-.button {
-    padding: 11px 16px;
-    border: 0;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-/* Botón deshabilitado */
-.button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Botón principal */
-.button-primary {
-    color: white;
-    background: var(--blue);
-}
-
-.button-primary:hover {
-    background: var(--blue-dark);
-}
-
-/* Botón secundario */
-.button-light {
-    color: var(--ink);
-    background: #eeeeee;
-}
-
-/* Botón de peligro */
-.button-danger {
-    padding: 8px 10px;
-    color: white;
-    background: var(--red-soft);
-}
-
-.button-danger:hover {
-    background: var(--red-hover);
-}
-
-
-/* =====================================================
-   8. ESTADÍSTICAS
-   ===================================================== */
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-.stat-card {
-    padding: 17px 20px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    background: white;
-}
-
-.stat-label {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.stat-card strong {
-    font-size: 24px;
-}
-
-/* Estado de conexión con Supabase */
-.connection-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--blue-sidebar);
-    font-size: 16px !important;
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #20a464;
-}
-
-
-/* =====================================================
-   9. IMPORTACIÓN DE EXCEL
-   ===================================================== */
-
-.import-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-/* Selector de archivo */
-.file-picker {
-    display: inline-flex;
-    padding: 11px 14px;
-    border: 1px dashed var(--blue);
-    border-radius: 7px;
-    color: var(--blue-dark);
-    cursor: pointer;
-}
-
-.file-picker input {
-    display: none;
-}
-
-/* Nombre del archivo y textos de ayuda */
-.file-name,
-.hint {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.hint {
-    margin: 12px 0 0;
-}
-
-/* Vista previa de importación */
-.preview {
-    margin-top: 14px;
-    padding: 12px;
-    border-radius: 8px;
-    color: var(--blue-sidebar);
-    background: var(--blue-soft);
-    font-size: 13px;
-}
-
-
-/* =====================================================
-   10. MENSAJES Y NOTIFICACIONES
-   ===================================================== */
-
-.message {
-    margin: 12px 0 0;
-    font-size: 13px;
-}
-
-.message.success {
-    color: #218838;
-}
-
-.message.error {
-    color: var(--red);
-}
-
-/* Ocultar elementos */
-.hidden {
-    display: none !important;
-}
-
-
-/* =====================================================
-   11. BUSCADOR Y LISTADO DE CLIENTES
-   ===================================================== */
-
-.list-heading {
-    align-items: end;
+    padding-top: 5px;
 }
 
 .search-input {
     max-width: 340px;
 }
 
-/* Contenedor con desplazamiento horizontal */
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-}
-
 
 /* =====================================================
-   12. TABLA DE CLIENTES
+   3. UBICACIÓN Y GOOGLE MAPS
    ===================================================== */
 
-table {
-    width: 100%;
-    min-width: 1050px;
-    border-collapse: collapse;
-    background: white;
-    font-size: 12px;
+.btn-maps {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    min-width: 46px;
+    height: 43px;
+    padding: 8px;
+    border: 1px solid #d6e5e9;
+    border-radius: 9px;
+    background: #edf5f7;
+    box-shadow: 0 2px 5px rgba(52, 123, 145, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-/* Encabezados */
-th {
-    color: #222222;
-    background: var(--blue-table);
-    font-weight: 700;
-    text-align: left;
-    white-space: nowrap;
+.btn-maps img {
+    width: 27px;
+    height: 27px;
+    object-fit: contain;
+    transition: transform 0.2s ease;
 }
 
-/* Celdas */
-th,
-td {
-    padding: 11px 10px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
+.btn-maps:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+    background: #dfedf0;
+    box-shadow: 0 4px 9px rgba(52, 123, 145, 0.16);
 }
 
-/* Última fila sin borde inferior */
-tbody tr:last-child td {
-    border-bottom: 0;
+.btn-maps:hover img {
+    transform: scale(1.12);
 }
 
-/* Efecto al pasar el cursor por una fila */
-tbody tr:hover {
-    background: var(--blue-soft);
+.btn-maps:active {
+    transform: scale(0.94);
+    box-shadow: none;
 }
 
-/* Enlaces dentro de la tabla */
-td a {
-    color: var(--blue-dark);
+.btn-maps:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.btn-maps:focus-visible {
+    outline: 3px solid rgba(52, 123, 145, 0.3);
+    outline-offset: 3px;
+}
+
+.maps-icon {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+.maps-icon:hover {
+    transform: scale(1.13);
 }
 
 
 /* =====================================================
-   13. ACCIONES DE LA TABLA
+   4. ACCIONES DE CLIENTES
    ===================================================== */
 
 .actions {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
-/* Botón editar */
 .action-edit {
-    padding: 8px 10px;
+    padding: 8px 11px;
     border: 0;
-    border-radius: 6px;
-    color: white;
+    border-radius: 7px;
+    color: #fff;
     background: var(--blue);
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .action-edit:hover {
+    transform: translateY(-1px);
     background: var(--blue-dark);
 }
 
-/* Celda cuando no hay clientes */
-.empty-cell {
-    padding: 24px;
+
+/* =====================================================
+   5. IMPORTACIÓN DE EXCEL
+   ===================================================== */
+
+.import-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.file-picker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 15px;
+    border: 1px dashed #a9c6ce;
+    border-radius: 8px;
+    color: var(--blue-dark);
+    background: #f5f9fa;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.file-picker:hover {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+}
+
+.file-picker input {
+    display: none;
+}
+
+.file-name {
     color: var(--muted);
+    font-size: 12px;
+}
+
+.hint {
+    margin: 13px 0 0;
+    color: #849199;
+    font-size: 12px;
+}
+
+.preview {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #dce9ec;
+    border-radius: 9px;
+    color: var(--blue-dark);
+    background: #f2f8f9;
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   6. TABLA DE CLIENTES
+   ===================================================== */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #fff;
+}
+
+.table-wrap table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    font-size: 12px;
+}
+
+.table-wrap th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 15px 13px;
+    border-bottom: 1px solid #e3e9ec;
+    color: #536872;
+    background: var(--blue-table);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.65px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table-wrap td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f3;
+    color: #46575f;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.table-wrap tbody tr:nth-child(even) {
+    background: #fbfcfd;
+}
+
+.table-wrap tbody tr:hover {
+    background: #eef6f8;
+}
+
+.table-wrap tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-wrap td a {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.table-wrap td a:hover {
+    color: var(--blue-active);
+    text-decoration: underline;
+}
+
+.table-wrap .empty-cell {
+    padding: 32px;
+    color: #87949b;
+    font-size: 13px;
     text-align: center;
 }
 
 
 /* =====================================================
-   14. DISEÑO RESPONSIVE: TABLETS
+   7. PAGINACIÓN
+   ===================================================== */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 12px 0;
+}
+
+.pagination-info {
+    color: #75848b;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.pagination button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: #536078;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pagination button:not(:disabled):hover {
+    transform: translateY(-1px);
+    border-color: var(--blue);
+    color: var(--blue-dark);
+}
+
+.pagination button.active {
+    border-color: var(--blue);
+    color: #fff;
+    background: var(--blue);
+}
+
+.pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   8. RESPONSIVE - CLIENTES
    ===================================================== */
 
 @media (max-width: 900px) {
-
-    .sidebar {
-        width: 190px;
-        flex-basis: 190px;
-    }
-
-    .main-content {
-        padding: 22px 18px;
-    }
 
     .client-form {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-
-/* =====================================================
-   15. DISEÑO RESPONSIVE: CELULARES
-   ===================================================== */
-
 @media (max-width: 620px) {
 
-    /* La estructura pasa a una sola columna */
-    .layout {
-        display: block;
-    }
-
-    /* Menú superior */
-    .sidebar {
-        width: 100%;
-        padding: 10px 14px;
-    }
-
-    .logo-box {
-        min-height: 50px;
-        margin: 0 0 8px;
-    }
-
-    .logo-box img {
-        max-height: 45px;
-    }
-
-    .user-list {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .user-name {
-        white-space: nowrap;
-    }
-
-    .submenu {
-        display: flex;
-        flex-wrap: wrap;
-        padding: 0;
-    }
-
-    .submenu-item a {
-        padding: 10px 8px;
-        font-size: 11px;
-    }
-
-    /* Contenido principal */
-    .main-content {
-        padding: 20px 12px;
-    }
-
-    .page-header {
-        align-items: flex-start;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    /* Estadísticas */
-    .stats-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .stat-card {
-        padding: 13px;
-    }
-
-    .stat-card strong {
-        font-size: 19px;
-    }
-
-    /* Formulario */
     .client-form {
         grid-template-columns: 1fr 1fr;
         gap: 11px;
     }
 
-    .field-wide {
-        grid-column: span 2;
+    .client-form .field-wide {
+        grid-column: 1 / -1;
     }
 
-    /* Buscador y listado */
-    .list-heading {
-        display: grid;
+    .form-actions {
         align-items: stretch;
+        flex-direction: column;
+    }
+
+    .form-actions .button {
+        width: 100%;
+    }
+
+    .import-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .import-row > * {
+        width: 100%;
+    }
+
+    .file-picker {
+        justify-content: center;
+    }
+
+    .file-name {
+        width: 100%;
     }
 
     .search-input {
         max-width: none;
     }
 
-    /* Importación de Excel */
-    .import-row {
+    .table-wrap th {
+        padding: 12px 10px;
+    }
+
+    .table-wrap td {
+        padding: 11px 10px;
+    }
+
+    .login-panel {
+        margin: 15px auto;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .ubicacion-group {
         align-items: stretch;
+        flex-direction: column;
     }
 
-    .file-picker,
-    .import-row .button {
-        justify-content: center;
+    .ubicacion-group .btn-maps {
         width: 100%;
     }
-
-    .file-name {
-        width: 100%;
-    }
-}
-/* =========================
-   SELECT DE CHOFER
-========================= */
-
-#chofer {
-    width: 100%;
-    height: 42px;
-    padding: 10px 12px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background-color: #fff;
-    font-size: 14px;
-    color: #333;
-    box-sizing: border-box;
-}
-
-#chofer:focus {
-    border-color: #3d85c6;
-    box-shadow: 0 0 0 3px #eef6ff;
-    outline: none;
 }

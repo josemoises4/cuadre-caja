@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#176b45">
     <title>Clientes - ARTIKA</title>
+    <link rel="stylesheet" href="global/global.css">
     <link rel="stylesheet" href="css/clientes.css">
 </head>
 <body>
@@ -96,7 +97,12 @@
                     <form id="form-cliente" class="client-form">
                         <input type="hidden" id="cliente-id">
                         <label>Código *
-                            <input id="codigo" required maxlength="60" placeholder="ART0212">
+                            <input 
+                            id="codigo" 
+                            maxlength="60" 
+                            placeholder="Generado automáticamente"
+                            readonly
+                            >
                         </label>
                         <label>DNI/RUC
                             <input id="dni_ruc" maxlength="30" placeholder="Documento">
@@ -108,10 +114,33 @@
                             <input id="distrito" maxlength="120">
                         </label>
                         <label>Vendedor
-                            <input id="vendedor" maxlength="120">
+                            <select id="vendedor" name="vendedor">
+                                <option value="">Seleccione un vendedor</option>
+                                <option value="ELVA QUEQUE">ELVA QUEQUE</option>
+                                <option value="ANDRES GONZALES">ANDRES GONZALES</option>
+                                <option value="LEONARDO">LEONARDO</option>
+                                <option value="LEYDIZ">LEYDIZ</option>
+                                <option value="WINSTON">WINSTON</option>
+                                <option value="JORGE CUETO">JORGE CUETO</option>
+                            </select>
                         </label>
-                        <label class="field-wide">Ubicación (enlace de Google Maps)
-                            <input id="ubicacion" type="url" placeholder="https://maps.app.goo.gl/...">
+                        <label class="field-wide">Ubicación
+                            <div class="ubicacion-group">
+                                <input
+                                    id="ubicacion"
+                                    type="url"
+                                    placeholder="https://www.google.com/maps?q=..."
+                                >
+                                <button
+                                    id="btn-mi-ubicacion"
+                                    class="btn-maps"
+                                    type="button"
+                                    title="Obtener mi ubicación"
+                                    aria-label="Obtener mi ubicación"
+                                >
+                                    <img src="img/maps.png" alt="">
+                                </button>
+                            </div>
                         </label>
                         <label>Referencia
                             <input id="referencia" maxlength="250">
@@ -161,6 +190,9 @@
                             </tbody>
                         </table>
                     </div>
+                    
+                    <div id="paginacion-clientes" class="pagination"></div>
+                    
                     <p id="list-message" class="message hidden" role="status"></p>
                 </section>
             </div>

@@ -1,89 +1,95 @@
-/* ===== RESET GENERAL ===== */
-/* Elimina márgenes y paddings por defecto y asegura que el tamaño incluya bordes y padding */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
 
-/* ===== BODY ===== */
-/* Estilos generales del cuerpo del documento */
-body {
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    padding: 10px;
-    background-color: #f5f5f5;
-}
+/* =====================================================
+   ARTIKA CRM - CUADRE DIGITAL
+   Estilos específicos del módulo.
+   
+   Los estilos generales, sidebar, navegación y reset
+   se encuentran en global/global.css.
+===================================================== */
 
-/* ===== CONTENEDOR PRINCIPAL ===== */
-/* Contenedor general que centra y limita el ancho del contenido */
+
+/* =====================================================
+   1. CONTENEDOR PRINCIPAL
+===================================================== */
+
 .container {
+    flex: 1;
+    min-width: 0;
     max-width: 1100px;
     margin: 0 auto;
+    padding: 15px;
     background: white;
 }
 
-/* ===== TABLA PRINCIPAL ===== */
-/* Estilos de la tabla principal que contiene todo el cuadre */
+
+/* =====================================================
+   2. TABLA PRINCIPAL
+===================================================== */
+
 .main-table {
     width: 100%;
     border-collapse: collapse;
     border: 2px solid #000;
 }
 
-/* Bordes y padding de las celdas */
 .main-table td {
     border: 1px solid #000;
     padding: 0;
 }
 
-/* ===== HEADER ===== */
-/* Fila de encabezado principal */
+
+/* =====================================================
+   3. ENCABEZADO
+===================================================== */
+
 .header-row {
     height: 80px;
 }
 
-/* Columna izquierda del header (responsable y sede) */
+/* Columna izquierda del encabezado */
 .header-left-cell {
     width: 30%;
     vertical-align: top;
     padding: 0 !important;
 }
 
-/* Contenedor individual dentro del header izquierdo */
+/* Contenedores de responsable y ruta */
 .header-item {
     display: flex;
-    border-bottom: 1px solid #000;
+    align-items: stretch;
+    width: 100%;
     height: 50px;
+    min-height: 50px;
+    border-bottom: 1px solid #000;
 }
 
-/* Quita la línea inferior del último item */
 .header-item:last-child {
     border-bottom: none;
 }
 
-/* Etiqueta izquierda */
+/* Etiquetas del encabezado */
 .label-box {
-    min-width: 140px;
-    border-right: 1px solid #000;
-    padding: 6px 10px;
     display: flex;
     align-items: center;
+    flex: 0 0 140px;
+    min-width: 140px;
+    height: 100%;
+    padding: 6px 10px;
+    border-right: 1px solid #000;
     font-weight: bold;
-    box-sizing: border-box;
 }
 
-
-/* Input del header */
+/* Inputs del encabezado */
 .input-field {
     flex: 1;
+    min-width: 0;
     border: none;
     padding: 8px;
     font-size: 10px;
     outline: none;
 }
 
-/* Celda central del header con el título */
+/* Celda central */
 .header-center-cell {
     width: 40%;
     text-align: center;
@@ -95,114 +101,128 @@ body {
 /* Título principal */
 .header-center-cell h1 {
     margin: 0;
+    color: #000;
     font-size: 22px;
+    font-weight: bold;
+    letter-spacing: normal;
 }
 
-/* Celda derecha del header (fecha y logo) */
+/* Celda derecha */
 .header-right-cell {
     width: 30%;
     vertical-align: top;
     padding: 0 !important;
 }
 
+/* Logo del encabezado de Cuadre
+   Se diferencia del logo de la sidebar global. */
+.header-logo-box .logo-box {
+    display: block;
+    width: 50%;
+    height: 60px;
+    min-height: 0;
+    max-height: 60px;
+    margin: 0 auto;
+    padding: 0;
+    border: none;
+    object-fit: contain;
+}
+
 /* Contenedor de fecha */
 .fecha-box {
-    border-bottom: 1px solid #000;
-    padding: 8px;
-    height: 40px;
     display: flex;
     align-items: center;
     gap: 10px;
+    height: 40px;
+    padding: 8px;
+    border-bottom: 1px solid #000;
     font-size: 10px;
 }
 
 /* Input de fecha */
 .fecha-input {
     padding: 6px 10px;
-    border-radius: 8px;
     border: 1px solid #ccc;
+    border-radius: 8px;
     font-size: 14px;
     outline: none;
 }
 
-.logo-box {
-    width: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 60px;
-    font-weight: bold;
-    font-size: 40px;
-    color: #d32f2f;
-    margin: 0 auto;
-}
 
+/* =====================================================
+   4. COLUMNAS PRINCIPALES
+===================================================== */
 
-/* ===== COLUMNAS PRINCIPALES ===== */
-/* Columnas izquierda y derecha */
 .left-column,
 .right-column {
     padding: 0 !important;
     vertical-align: top;
 }
 
-/* ===== TABLAS INTERNAS ===== */
-/* Tablas dentro de cada columna */
+
+/* =====================================================
+   5. TABLAS INTERNAS
+===================================================== */
+
 .inner-table {
     width: 100%;
     border-collapse: collapse;
 }
 
-/* Estilos de celdas internas */
 .inner-table td {
     border: 1px solid #000;
     padding: 4px 6px;
     font-size: 10px;
 }
 
-/* ===== COLUMNA IZQUIERDA ===== */
+
+/* =====================================================
+   6. COLUMNA IZQUIERDA
+   Ventas y gastos.
+===================================================== */
+
 /* Encabezado verde principal */
 .green-header {
+    width: 120px;
+    padding: 8px;
     background-color: #00ff00;
     font-weight: bold;
     text-align: center;
     vertical-align: middle;
-    padding: 8px;
-    width: 120px;
 }
 
 /* Encabezado verde pequeño */
 .green-header-small {
+    padding: 6px;
     background-color: #00ff00;
+    font-size: 9px;
     font-weight: bold;
     text-align: center;
-    padding: 6px;
-    font-size: 9px;
 }
 
 /* Encabezado blanco */
 .white-header {
+    width: 120px;
+    padding: 8px;
     background-color: white;
     font-weight: bold;
     text-align: center;
     vertical-align: middle;
-    padding: 8px;
-    width: 120px;
 }
 
 /* Encabezado amarillo */
 .yellow-header {
+    padding: 6px;
     background-color: #ffff00;
+    font-size: 9px;
     font-weight: bold;
     text-align: center;
-    padding: 6px;
-    font-size: 9px;
 }
 
-/* Etiquetas */
+/* Etiquetas de conceptos */
 .item-label {
-    padding: 4px 8px;
     width: 200px;
+    padding: 4px 8px;
 }
 
 /* Celdas de valores */
@@ -211,13 +231,17 @@ body {
     text-align: right;
 }
 
-/* Inputs dentro de valores */
+/* Inputs de valores */
 .item-value input {
+    display: block;
     width: 100%;
+    max-width: 125px;
+    min-width: 0;
+    margin-left: auto;
+    padding: 4px 6px;
     border: none;
     text-align: right;
-    padding: 4px;
-    font-size: 10px;
+    font-size: 11px;
     outline: none;
 }
 
@@ -239,10 +263,10 @@ body {
 
 /* Subtotal verde */
 .item-value-green {
+    padding: 6px;
     background-color: #00ff00;
     font-weight: bold;
     text-align: right;
-    padding: 6px;
 }
 
 /* Fila amarilla */
@@ -252,49 +276,58 @@ body {
 
 /* Total amarillo */
 .item-value-yellow {
+    padding: 6px;
     background-color: #ffff00;
     font-weight: bold;
     text-align: right;
-    padding: 6px;
 }
 
-/* ===== COLUMNA DERECHA ===== */
+
+/* =====================================================
+   7. COLUMNA DERECHA
+   Efectivo, depósitos y clientes.
+===================================================== */
+
 /* Encabezado azul */
 .blue-header {
+    width: 140px;
+    padding: 8px;
     background-color: #8080ff;
+    color: #000;
     font-weight: bold;
     text-align: center;
-    color: #000;
     vertical-align: middle;
-    padding: 8px;
-    width: 140px;
 }
 
 /* Etiquetas azules */
 .blue-label {
-    background-color: white;
-    padding: 4px 8px;
     width: 180px;
+    padding: 4px 8px;
+    background-color: white;
 }
 
 /* Valores azules */
 .blue-value {
+    padding: 2px;
     background-color: white;
     text-align: right;
-    padding: 2px;
 }
 
 /* Inputs azules */
 .blue-value input {
+    display: block;
     width: 100%;
+    max-width: 125px;
+    min-width: 0;
+    margin-left: auto;
+    padding: 4px 6px;
     border: none;
     text-align: right;
-    padding: 4px;
-    font-size: 10px;
+    font-size: 11px;
     outline: none;
 }
 
-/* Subtotales azul */
+/* Subtotales azules */
 .blue-label-subtotal,
 .blue-value-subtotal,
 .blue-value-subtotal span {
@@ -303,25 +336,35 @@ body {
     font-weight: bold;
 }
 
-/* ===== DEPOSITOS ===== */
+
+/* =====================================================
+   8. DEPÓSITOS
+===================================================== */
+
 /* Encabezado naranja */
 .orange-header {
+    padding: 8px;
     background-color: #ffa500;
+    font-size: 9px;
     font-weight: bold;
     text-align: center;
     vertical-align: middle;
-    padding: 8px;
-    font-size: 9px;
 }
 
 /* Inputs de depósitos */
 .deposito-input {
-    border: none;
-    outline: none;
-    background: transparent;
+    display: block;
     width: 100%;
+    max-width: 125px;
+    min-width: 0;
+    margin-left: auto;
+    padding: 4px 6px;
+    border: none;
+    background: transparent;
     text-align: right;
+    font-size: 11px;
     font-weight: bold;
+    outline: none;
 }
 
 /* Etiquetas y valores blancos */
@@ -338,8 +381,11 @@ body {
     font-weight: bold;
 }
 
-/* ===== RESULTADO ===== */
-/* Fila resultado */
+
+/* =====================================================
+   9. RESULTADO
+===================================================== */
+
 #resultado-row {
     font-weight: bold;
 }
@@ -360,24 +406,29 @@ body {
     background-color: #dcdcdc;
 }
 
-/* ===== TOTAL FINAL ===== */
-/* Etiqueta del total */
+
+/* =====================================================
+   10. TOTAL FINAL
+===================================================== */
+
 .total-label {
     background: yellow;
     font-weight: bold;
     text-align: center;
 }
 
-/* Valor del total */
 .total-value {
+    padding-right: 8px;
     background: yellow;
     font-weight: bold;
     text-align: right;
-    padding-right: 8px;
 }
 
-/* ===== INPUTS ===== */
-/* Inputs sin borde */
+
+/* =====================================================
+   11. INPUTS GENERALES
+===================================================== */
+
 .input-label,
 .input-clean {
     width: 100%;
@@ -396,11 +447,15 @@ body {
     text-align: right;
 }
 
-/* ===== BOTONES ===== */
-/* Contenedor de botones */
+
+/* =====================================================
+   12. BOTONES DE ACCIÓN
+===================================================== */
+
 .action-buttons-out {
     display: flex;
     justify-content: center;
+    gap: 10px;
     margin-top: 15px;
 }
 
@@ -409,25 +464,15 @@ body {
     padding: 12px 28px;
     border: none;
     border-radius: 8px;
+    background: #e53935;
+    color: white;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    background: #e53935;
-    color: white;
 }
 
-/* Hover botón limpiar */
 #btn-limpiar:hover {
     background: #c62828;
-}
-
-/* ===== BOTONES MULTIPLES ===== */
-/* Contenedor con separación entre botones */
-.action-buttons-out {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 15px;
 }
 
 /* Botón guardar */
@@ -435,14 +480,13 @@ body {
     padding: 12px 28px;
     border: none;
     border-radius: 8px;
+    background: #10b981;
+    color: white;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    background: #10b981;
-    color: white;
 }
 
-/* Hover guardar */
 #btn-guardar:hover {
     background: #059669;
 }
@@ -452,42 +496,61 @@ body {
     padding: 12px 28px;
     border: none;
     border-radius: 8px;
+    background: #3b82f6;
+    color: white;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    background: #3b82f6;
-    color: white;
 }
 
-/* Hover historial */
 #btn-historial:hover {
     background: #2563eb;
 }
 
-/* ===== MODAL HISTORIAL ===== */
-/* Fondo oscuro del modal */
+/* Botón generar PDF */
+#btn-imprimir {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#btn-imprimir:hover {
+    background: #b91c1c;
+}
+
+
+/* =====================================================
+   13. MODAL HISTORIAL
+===================================================== */
+
+/* Fondo oscuro */
 .modal-historial {
     display: none;
     position: fixed;
     z-index: 1000;
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.5);
+    background-color: rgba(0, 0, 0, 0.5);
 }
 
 /* Contenedor del modal */
 .modal-content {
-    background-color: white;
-    margin: 5% auto;
-    padding: 0;
-    border: 2px solid #000;
     width: 90%;
     max-width: 900px;
     max-height: 80vh;
+    margin: 5% auto;
+    padding: 0;
     overflow: auto;
+    border: 2px solid #000;
     border-radius: 8px;
+    background-color: white;
 }
 
 /* Cabecera del modal */
@@ -508,13 +571,12 @@ body {
 
 /* Botón cerrar */
 .close-modal {
+    color: #666;
     font-size: 30px;
     font-weight: bold;
     cursor: pointer;
-    color: #666;
 }
 
-/* Hover cerrar */
 .close-modal:hover {
     color: #000;
 }
@@ -526,20 +588,20 @@ body {
 
 /* Tarjeta individual del historial */
 .historial-item {
+    margin-bottom: 15px;
+    padding: 15px;
     border: 1px solid #ddd;
     border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
     background: #f9f9f9;
 }
 
-/* Título dentro del historial */
+/* Título del historial */
 .historial-item h3 {
     margin: 0 0 10px 0;
     color: #d32f2f;
 }
 
-/* Contenedor grid de datos */
+/* Grid de datos */
 .historial-datos {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -550,314 +612,282 @@ body {
 /* Bloques individuales */
 .historial-datos div {
     padding: 5px;
-    background: white;
     border: 1px solid #ddd;
     border-radius: 4px;
+    background: white;
 }
 
 /* Botón dentro del historial */
 .historial-item button {
     margin-top: 10px;
     padding: 8px 16px;
-    background: #3b82f6;
-    color: white;
     border: none;
     border-radius: 5px;
-    cursor: pointer;
+    background: #3b82f6;
+    color: white;
     font-size: 12px;
+    cursor: pointer;
 }
 
-/* Hover botón historial */
 .historial-item button:hover {
     background: #2563eb;
 }
 
-/* Mensaje cuando no hay historial */
+/* Mensaje sin historial */
 .no-historial {
-    text-align: center;
-    color: #666;
     padding: 40px;
+    color: #666;
     font-size: 14px;
+    text-align: center;
 }
 
-/* ===== RESPONSIVE MOBILE ===== */
-/* Ajustes para pantallas pequeñas */
-@media (max-width: 767px) {
-  
-  /* Body más pequeño */
-  body {
-    padding: 5px;
-    font-size: 9px;
-  }
 
-  /* Container completo */
-  .container {
-    max-width: 100%;
-    padding: 0;
-  }
+/* =====================================================
+   14. RESPONSABLE
+===================================================== */
 
-  /* Header en columna */
-  .header-row {
-    display: flex;
-    flex-direction: column;
-    height: auto !important;
-  }
-
-.header-left-cell {
-    padding: 0;
-    border: 1px solid #000;
+.responsable-nombre {
+    color: #d32f2f;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
 }
 
-.header-left-cell {
-    padding: 0;
+
+/* =====================================================
+   15. DIFERENCIA
+===================================================== */
+
+.diferencia-highlight {
+    grid-column: 1 / -1;
+    border: 2px solid #f59e0b !important;
+    background: #fffbeb !important;
+    font-size: 13px !important;
+    font-weight: bold;
 }
+
+
+/* =====================================================
+   16. INPUT NUMBER
+   Elimina las flechas de los campos numéricos.
+===================================================== */
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+/* =====================================================
+   17. CORRECCIÓN DE RESPONSABLE Y RUTA
+   Mantiene cerrada la línea vertical entre las
+   etiquetas y los campos de texto.
+===================================================== */
 
 .header-left-cell .header-item {
     display: flex;
-    align-items: center;
+    align-items: stretch;
+    width: 100%;
+    height: 50px;
+    min-height: 50px;
     border-bottom: 1px solid #000;
-    padding: 6px;
 }
 
 .header-left-cell .header-item:last-child {
     border-bottom: none;
 }
 
-
-  .header-center-cell {
-    padding: 15px 0 !important;
-  }
-
-  .header-center-cell h1 {
-    font-size: 18px;
-  }
-
-  /* Columnas apiladas */
-  .main-table > tbody > tr:nth-child(2) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .left-column,
-  .right-column {
-    width: 100% !important;
-    display: block;
-  }
-
-  /* Separador */
-  .left-column {
-    border-bottom: 3px solid #000;
-  }
-
-  /* Tablas al 100% */
-  .inner-table {
-    width: 100%;
-  }
-
-  /* Headers pequeños */
-  .green-header,
-  .white-header,
-  .blue-header,
-  .orange-header {
-    font-size: 8px;
-    padding: 6px 4px;
-    width: 80px !important;
-  }
-
-  /* Labels pequeños */
-  .item-label,
-  .blue-label,
-  .orange-label {
-    font-size: 9px;
-    padding: 3px 5px;
-    width: auto !important;
-  }
-
-  /* Inputs pequeños */
-  .item-value input,
-  .blue-value input,
-  .deposito-input {
-    font-size: 11px;
-    padding: 3px;
-  }
-
-  .input-clean {
-    font-size: 10px;
-  }
-
-  /* Fecha compacta */
-  .fecha-box {
-    font-size: 9px;
-    padding: 5px;
-  }
-
-  .fecha-input {
-    font-size: 11px;
-    padding: 4px 6px;
-  }
-
-  /* Logo pequeño */
-  .logo-box {
-    font-size: 14px;
-  }
-
-  /* Botón full width */
-  #btn-limpiar {
-    width: 100%;
-    padding: 14px;
-    font-size: 14px;
-  }
-
-  .action-buttons-out {
-    margin-top: 10px;
-    padding: 0 5px;
-  }
-
-  /* Ajuste de filas */
-  .inner-table tr td[style*="height"] {
-    height: 10px !important;
-  }
-
+.header-left-cell .label-box {
+    height: 100%;
+    align-self: stretch;
+    border-right: 1px solid #000;
 }
 
-/* Resaltar nombre del responsable */
-.responsable-nombre {
-    color: #d32f2f;
-    font-weight: bold;
-    font-size: 18px;
-    text-transform: uppercase;
-}
-
-/* Resaltado especial para diferencia */
-.diferencia-highlight {
-    grid-column: 1 / -1;
-    background: #fffbeb !important;
-    border: 2px solid #f59e0b !important;
-    font-size: 13px !important;
-    font-weight: bold;
-}
-
-/* Eliminar flechas de input number en Chrome, Edge y Safari */
-input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-.sidebar {
-    width: 220px;
-    background: #1f3c88;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 15px;
-    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.sidebar img {
-    width: 120px;
-}
-
-.user-list {
-    list-style: none;
-    padding: 0;
-    width: 100%;
-     margin-top: 25px;
-}
-
-.user-name {
-    padding: 12px 15px;
-    border-bottom: 1px solid rgba(255,255,255,0.15);
-    font-size: 15px;                 /* Más grande */
-    font-weight: 700;               /* Negrita */
-    cursor: pointer;
-}
-
-.user-name:hover {
-    background: rgba(255,255,255,0.12);
-    padding-left: 24px;
-}
-
-
-.container {
+.header-left-cell .input-field {
     flex: 1;
-    padding: 15px;
+    min-width: 0;
+    height: 100%;
 }
 
-.has-submenu {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
 
-.arrow {
-    transition: transform 0.25s ease;
-}
+/* =====================================================
+   18. CORRECCIÓN DE CAMPOS NUMÉRICOS
+   Evita que los campos ocupen demasiado espacio.
+   Permite visualizar números de varias cifras.
+===================================================== */
 
-.submenu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: rgba(255,255,255,0.05);
-    max-height: 0;
+.item-value input,
+.blue-value input,
+.deposito-input {
+    box-sizing: border-box;
+    width: 5ch;
+    min-width: 5ch;
+    max-width: 100%;
+    margin-left: auto;
+    padding: 4px 6px;
+    text-align: right;
+    white-space: nowrap;
     overflow: hidden;
-    transition: max-height 0.3s ease;
+    text-overflow: clip;
 }
 
-.submenu-item {
-    padding: 11px 28px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.6px;
-    cursor: pointer;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+
+/* =====================================================
+   19. RESPONSIVE MOBILE
+===================================================== */
+
+@media (max-width: 767px) {
+
+    /* Container completo */
+    .container {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    /* Header en columna */
+    .header-row {
+        display: flex;
+        flex-direction: column;
+        height: auto !important;
+    }
+
+    .header-left-cell {
+        padding: 0 !important;
+        border: 1px solid #000;
+    }
+
+    /* Responsable y ruta en móvil */
+    .header-left-cell .header-item {
+        display: flex;
+        align-items: stretch;
+        width: 100%;
+        height: 50px;
+        min-height: 50px;
+        border-bottom: 1px solid #000;
+    }
+
+    .header-left-cell .header-item:last-child {
+        border-bottom: none;
+    }
+
+    .header-left-cell .label-box {
+        flex: 0 0 110px;
+        min-width: 110px;
+        height: 100%;
+        border-right: 1px solid #000;
+    }
+
+    .header-center-cell {
+        padding: 15px 0 !important;
+    }
+
+    .header-center-cell h1 {
+        font-size: 18px;
+    }
+
+    /* Columnas apiladas */
+    .main-table > tbody > tr:nth-child(2) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .left-column,
+    .right-column {
+        display: block;
+        width: 100% !important;
+    }
+
+    /* Separador */
+    .left-column {
+        border-bottom: 3px solid #000;
+    }
+
+    /* Tablas al 100% */
+    .inner-table {
+        width: 100%;
+    }
+
+    /* Encabezados pequeños */
+    .green-header,
+    .white-header,
+    .blue-header,
+    .orange-header {
+        width: 80px !important;
+        padding: 6px 4px;
+        font-size: 8px;
+    }
+
+    /* Etiquetas pequeñas */
+    .item-label,
+    .blue-label,
+    .orange-label {
+        width: auto !important;
+        padding: 3px 5px;
+        font-size: 9px;
+    }
+    
+    /* Inputs numéricos compactos */
+.item-value input,
+.blue-value input,
+.deposito-input {
+    width: 5ch;
+    min-width: 5ch;
+    max-width: 100%;
+    padding: 3px;
+    font-size: 11px;
 }
 
-.submenu-item:hover {
-    background: rgba(255,255,255,0.12);
-    padding-left: 36px;
+    .input-clean {
+        font-size: 10px;
+    }
+
+    /* Fecha compacta */
+    .fecha-box {
+        padding: 5px;
+        font-size: 9px;
+    }
+
+    .fecha-input {
+        padding: 4px 6px;
+        font-size: 11px;
+    }
+
+    /* Logo del encabezado */
+    .header-logo-box .logo-box {
+        height: 60px;
+        max-height: 60px;
+        font-size: 14px;
+    }
+
+    /* Botones adaptados */
+    .action-buttons-out {
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding: 0 5px;
+    }
+
+    #btn-limpiar {
+        width: 100%;
+        padding: 14px;
+        font-size: 14px;
+    }
+
+    /* Ajuste de filas */
+    .inner-table tr td[style*="height"] {
+        height: 10px !important;
+    }
 }
 
-.submenu-item a {
-    color: inherit;
-    text-decoration: none;
-    display: block;
-    width: 100%;
-}
 
-/* Estado activo */
-.submenu.open {
-    max-height: 300px;
-}
+/* =====================================================
+   20. IMPRESIÓN
+   Oculta el resto de la página y muestra solamente
+   el área destinada a imprimir.
+===================================================== */
 
-.has-submenu.open .arrow {
-    transform: rotate(90deg);
-}
-
-/* BTN GENERAR PDF */
-#btn-imprimir {
-    padding: 12px 28px;
-    border: none;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    background: #dc2626;
-    color: white;
-}
-
-#btn-imprimir:hover {
-    background: #b91c1c;
-}
-
-/*AREA IMPRIMIR*/
 @media print {
+
     body * {
         visibility: hidden;
     }
@@ -869,8 +899,9 @@ input[type=number]::-webkit-outer-spin-button {
 
     #area-imprimir {
         position: absolute;
-        left: 0;
         top: 0;
+        left: 0;
         width: 100%;
     }
+
 }

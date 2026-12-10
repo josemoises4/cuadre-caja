@@ -235,6 +235,24 @@ function restaurarFilasIniciales() {
     actualizarRowspanGastos();
 }
 
+/* =========================
+   ANCHO DINÁMICO DE CAMPOS
+========================= */
+
+function ajustarAnchoCampoNumerico(input) {
+    if (!input || input.type !== 'number') return;
+
+    const longitud = String(input.value || '').length;
+    const ancho = Math.max(5, longitud + 1);
+
+    input.style.width = `${ancho}ch`;
+}
+
+function ajustarAnchosCamposNumericos() {
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+        ajustarAnchoCampoNumerico(input);
+    });
+}
 
 /* =========================
    CÁLCULOS
@@ -242,6 +260,7 @@ function restaurarFilasIniciales() {
 
 function updateCalculations() {
 
+    ajustarAnchosCamposNumericos();
     /* -------- VENTAS -------- */
 
     const sumaVentas =
