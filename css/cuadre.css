@@ -721,15 +721,14 @@ input[type=number]::-webkit-outer-spin-button {
 .blue-value input,
 .deposito-input {
     box-sizing: border-box;
-    width: 5ch;
-    min-width: 5ch;
+    width: 7ch;
+    min-width: 7ch;
     max-width: 100%;
     margin-left: auto;
-    padding: 4px 6px;
+    padding: 4px 3px;
     text-align: right;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: clip;
+    cursor: text;
 }
 
 
@@ -831,11 +830,13 @@ input[type=number]::-webkit-outer-spin-button {
 .item-value input,
 .blue-value input,
 .deposito-input {
-    width: 5ch;
-    min-width: 5ch;
+    box-sizing: border-box;
+    width: 7ch;
+    min-width: 7ch;
     max-width: 100%;
     padding: 3px;
     font-size: 11px;
+    text-align: right;
 }
 
     .input-clean {

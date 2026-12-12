@@ -242,6 +242,8 @@ function restaurarFilasIniciales() {
 function ajustarAnchoCampoNumerico(input) {
     if (!input || input.type !== 'number') return;
 
+    // No modificar el ancho mientras se escribe una deuda.
+    if (input.classList.contains('importe-cliente')) return;
     const longitud = String(input.value || '').length;
     const ancho = Math.max(5, longitud + 1);
 
@@ -291,12 +293,11 @@ function updateCalculations() {
     );
 
         // BONO AUTOMÁTICO
-        const total = getValue('total-ventas');
         const inputBono = document.getElementById('bono');
 
         if (!bonoModificadoManualmente) {
-            if (total >= 9000) {
-                const bono = Math.floor(total * 0.005 * 100) / 100;
+            if (subtotalVentas >= 9000) {
+                const bono = Math.floor(subtotalVentas * 0.005 * 100) / 100;
                 inputBono.value = bono.toFixed(2);
             } else {
                 inputBono.value = '';
