@@ -50,11 +50,34 @@ function guardarHistorial(historial) {
 
 function fechaLocalHoy() {
     const hoy = new Date();
+
     const anio = hoy.getFullYear();
     const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const dia = String(hoy.getDate()).padStart(2, '0');
 
     return `${anio}-${mes}-${dia}`;
+}
+
+function inicializarFecha() {
+    const fechaInput = document.getElementById('fecha');
+    const diaSpan = document.getElementById('dia-semana');
+
+    if (!fechaInput || !diaSpan) return;
+
+    const hoy = new Date();
+
+    const dias = [
+        'Domingo',
+        'Lunes',
+        'Martes',
+        'Miércoles',
+        'Jueves',
+        'Viernes',
+        'Sábado'
+    ];
+
+    fechaInput.value = fechaLocalHoy();
+    diaSpan.textContent = dias[hoy.getDay()];
 }
 
 function escaparHTML(valor) {
@@ -70,6 +93,7 @@ function escaparHTML(valor) {
 let cuadreEnEdicion = null;
 let bonoModificadoManualmente = false;
 
+
 /* =========================
    FILAS DINÁMICAS
 ========================= */
@@ -79,67 +103,52 @@ const GASTOS_INICIALES = 5;
 
 function obtenerFilasClientes() {
     const cuerpo = document.getElementById('clientes-body');
+
     return cuerpo ? Array.from(cuerpo.querySelectorAll('tr')) : [];
 }
 
 function obtenerFilasGastos() {
     const cuerpo = document.getElementById('gastos-operativos-body');
+
     return cuerpo ? Array.from(cuerpo.querySelectorAll('tr')) : [];
 }
 
-/*
- * Crea una fila de cliente copiando la estructura
- * de la última fila existente.
- */
 function agregarFilaCliente() {
     const cuerpo = document.getElementById('clientes-body');
-    if (!cuerpo) return false;
-
     const filas = obtenerFilasClientes();
-    const ultimaFila = filas[filas.length - 1];
 
-    if (!ultimaFila) return false;
+    if (!cuerpo || !filas.length) return false;
 
-    const nuevaFila = ultimaFila.cloneNode(true);
+    const nuevaFila = filas[filas.length - 1].cloneNode(true);
     const numero = filas.length + 1;
 
     nuevaFila.querySelectorAll('input').forEach(input => {
-        if (input.classList.contains('nombre-cliente') ||
-            input.classList.contains('importe-cliente')) {
-            input.value = '';
-        }
-
         if (input.classList.contains('nombre-cliente')) {
+            input.value = '';
             input.id = `nombre-cliente-${numero}`;
         }
 
         if (input.classList.contains('importe-cliente')) {
+            input.value = '';
             input.id = `deudor${numero}`;
         }
     });
 
     cuerpo.appendChild(nuevaFila);
 
-    // Por cada nuevo cliente, se agrega un gasto operativo.
+    // Cada nuevo cliente genera también un gasto operativo.
     agregarFilaGasto();
 
     return true;
 }
 
-/*
- * Crea un gasto operativo copiando la estructura
- * de la última fila de gastos.
- */
 function agregarFilaGasto() {
     const cuerpo = document.getElementById('gastos-operativos-body');
-    if (!cuerpo) return false;
-
     const filas = obtenerFilasGastos();
-    const ultimaFila = filas[filas.length - 1];
 
-    if (!ultimaFila) return false;
+    if (!cuerpo || !filas.length) return false;
 
-    const nuevaFila = ultimaFila.cloneNode(true);
+    const nuevaFila = filas[filas.length - 1].cloneNode(true);
     const numero = filas.length + 1;
 
     nuevaFila.querySelectorAll('input').forEach(input => {
@@ -168,10 +177,6 @@ function actualizarRowspanGastos() {
     }
 }
 
-/*
- * Garantiza la cantidad necesaria de filas.
- * Si se necesita reducirlas, elimina las sobrantes.
- */
 function ajustarFilasClientes(cantidad) {
     const cuerpo = document.getElementById('clientes-body');
     if (!cuerpo) return;
@@ -183,15 +188,7 @@ function ajustarFilasClientes(cantidad) {
     }
 
     while (obtenerFilasClientes().length < cantidad) {
-        const filasAntes = obtenerFilasClientes().length;
-
         if (!agregarFilaCliente()) break;
-
-        /*
-         * Al reconstruir clientes también se crean gastos.
-         * Los gastos se ajustan por separado después.
-         */
-        if (obtenerFilasClientes().length === filasAntes) break;
     }
 }
 
@@ -212,10 +209,6 @@ function ajustarFilasGastos(cantidad) {
     actualizarRowspanGastos();
 }
 
-/*
- * Restaura la cantidad inicial de filas sin conservar
- * filas dinámicas del cuadre anterior.
- */
 function restaurarFilasIniciales() {
     const cuerpoClientes = document.getElementById('clientes-body');
     const cuerpoGastos = document.getElementById('gastos-operativos-body');
@@ -235,6 +228,7 @@ function restaurarFilasIniciales() {
     actualizarRowspanGastos();
 }
 
+
 /* =========================
    ANCHO DINÁMICO DE CAMPOS
 ========================= */
@@ -242,8 +236,9 @@ function restaurarFilasIniciales() {
 function ajustarAnchoCampoNumerico(input) {
     if (!input || input.type !== 'number') return;
 
-    // No modificar el ancho mientras se escribe una deuda.
+    // Mantiene el ancho original de los importes de clientes.
     if (input.classList.contains('importe-cliente')) return;
+
     const longitud = String(input.value || '').length;
     const ancho = Math.max(5, longitud + 1);
 
@@ -251,125 +246,116 @@ function ajustarAnchoCampoNumerico(input) {
 }
 
 function ajustarAnchosCamposNumericos() {
-    document.querySelectorAll('input[type="number"]').forEach(input => {
-        ajustarAnchoCampoNumerico(input);
-    });
+    document.querySelectorAll('input[type="number"]').forEach(
+        ajustarAnchoCampoNumerico
+    );
 }
+
 
 /* =========================
    CÁLCULOS
 ========================= */
 
 function updateCalculations() {
-
     ajustarAnchosCamposNumericos();
-    /* -------- VENTAS -------- */
 
-    const sumaVentas =
-        getValue('total-ventas') +
-        getValue('fuera-ruta') +
-        getValue('campo-3') +
-        getValue('campo-4');
+    // VENTAS
+    const sumaVentas = [
+        'total-ventas',
+        'fuera-ruta',
+        'campo-3',
+        'campo-4'
+    ].reduce((total, id) => total + getValue(id), 0);
 
-    const subtotalVentas =
-        sumaVentas -
-        getValue('productos-no-desp') -
-        getValue('devoluciones') -
-        getValue('dcto-mercaderia');
+    const subtotalVentas = sumaVentas - [
+        'productos-no-desp',
+        'devoluciones',
+        'dcto-mercaderia'
+    ].reduce((total, id) => total + getValue(id), 0);
 
     setText('subtotal-ventas', formatNumber(subtotalVentas));
 
-
-    /* -------- GASTOS OPERATIVOS -------- */
-
+    // GASTOS OPERATIVOS
     const totalGastosMovilidad = obtenerFilasGastos().reduce(
         (total, fila) => {
             const input = fila.querySelector('input[id^="gasto-mov-"]');
-            if (!input) return total;
 
-            return total + getValue(input.id);
+            return total + (input ? getValue(input.id) : 0);
         },
         0
     );
 
-        // BONO AUTOMÁTICO
-        const inputBono = document.getElementById('bono');
+    // BONO AUTOMÁTICO
+    const inputBono = document.getElementById('bono');
 
-        if (!bonoModificadoManualmente) {
-            if (subtotalVentas >= 9000) {
-                const bono = Math.floor(subtotalVentas * 0.005 * 100) / 100;
-                inputBono.value = bono.toFixed(2);
-            } else {
-                inputBono.value = '';
-            }
+    if (!bonoModificadoManualmente && inputBono) {
+        if (subtotalVentas >= 9000) {
+            const bono = Math.floor(subtotalVentas * 0.005 * 100) / 100;
+            inputBono.value = bono.toFixed(2);
+        } else {
+            inputBono.value = '';
         }
-    /* -------- OTROS GASTOS -------- */
+    }
 
-    const totalGastosOtros =
-        getValue('combustible') +
-        getValue('bono') +
-        getValue('parqueo') +
-        getValue('pasaje') +
-        getValue('bano');
+    // OTROS GASTOS
+    const totalGastosOtros = [
+        'combustible',
+        'bono',
+        'parqueo',
+        'pasaje',
+        'bano'
+    ].reduce((total, id) => total + getValue(id), 0);
 
     const totalGastos =
         subtotalVentas - totalGastosMovilidad - totalGastosOtros;
 
     setText('total-gastos', formatNumber(totalGastos));
 
-
-    /* -------- EFECTIVO -------- */
-
-    const subtotalEfectivo =
-        getValue('billetes') +
-        getValue('b5') +
-        getValue('b2') +
-        getValue('b1') +
-        getValue('b050') +
-        getValue('b020') +
-        getValue('b010');
+    // EFECTIVO
+    const subtotalEfectivo = [
+        'billetes',
+        'b5',
+        'b2',
+        'b1',
+        'b050',
+        'b020',
+        'b010'
+    ].reduce((total, id) => total + getValue(id), 0);
 
     setText('subtotal-efectivo', formatNumber(subtotalEfectivo));
 
-
-    /* -------- DEPÓSITOS -------- */
-
-    const subtotalDeposito =
-        getValue('bcp-yape') +
-        getValue('interbank') +
-        getValue('bbva');
+    // DEPÓSITOS
+    const subtotalDeposito = [
+        'bcp-yape',
+        'interbank',
+        'bbva'
+    ].reduce((total, id) => total + getValue(id), 0);
 
     setText('subtotal-deposito', formatNumber(subtotalDeposito));
 
-
-    /* -------- DEUDORES DINÁMICOS -------- */
-
+    // DEUDORES
     const totalDeudores = obtenerFilasClientes().reduce(
         (total, fila) => {
             const input = fila.querySelector('.importe-cliente');
-            if (!input) return total;
 
-            return total + getValue(input.id);
+            return total + (input ? getValue(input.id) : 0);
         },
         0
     );
 
-
-    /* -------- TOTAL FINAL -------- */
-
+    // TOTAL FINAL
     const totalFinal =
         subtotalEfectivo + subtotalDeposito + totalDeudores;
 
     setText('total-final', formatNumber(totalFinal));
 
-
-    /* -------- DIFERENCIA -------- */
-
-    const diferencia = totalFinal - totalGastos;
+    // DIFERENCIA
     const filaResultado = document.getElementById('resultado-row');
     const resultado = document.getElementById('resultado');
 
     if (!filaResultado || !resultado) return;
+
+    const diferencia = totalFinal - totalGastos;
 
     filaResultado.classList.remove(
         'resultado-ok',
@@ -434,6 +420,7 @@ function recopilarDatosFormulario() {
 
     const gastosOperativos = obtenerFilasGastos().map(fila => {
         const input = fila.querySelector('input[id^="gasto-mov-"]');
+
         return input ? getValue(input.id) : 0;
     });
 
@@ -453,7 +440,7 @@ function recopilarDatosFormulario() {
         diferencia: document.getElementById('resultado')?.textContent || ''
     };
 
-    // Conserva compatibilidad con los registros anteriores.
+    // Mantiene compatibilidad con los registros anteriores.
     gastosOperativos.forEach((valor, indice) => {
         datos[`gastoMov${indice + 1}`] = valor;
     });
@@ -471,10 +458,7 @@ function recopilarDatosFormulario() {
 ========================= */
 
 function addEventListeners() {
-    /*
-     * Delegación de eventos: también funciona con inputs
-     * que se creen después de cargar la página.
-     */
+    // Delegación de eventos para los campos dinámicos.
     document.addEventListener('input', event => {
         const input = event.target;
 
@@ -482,10 +466,6 @@ function addEventListeners() {
             const filas = obtenerFilasClientes();
             const ultimaFila = filas[filas.length - 1];
 
-            /*
-             * Solo crea una fila cuando se escribe en el
-             * nombre de la última fila disponible.
-             */
             if (
                 ultimaFila &&
                 ultimaFila.contains(input) &&
@@ -513,22 +493,26 @@ function addEventListeners() {
         setTimeout(updateCalculations, 100);
     });
 
-    const btnLimpiar = document.getElementById('btn-limpiar');
-    if (btnLimpiar) btnLimpiar.addEventListener('click', limpiarTodo);
+    // Botones principales.
+    document.getElementById('btn-limpiar')
+        ?.addEventListener('click', limpiarTodo);
 
-    const btnGuardar = document.getElementById('btn-guardar');
-    if (btnGuardar) btnGuardar.addEventListener('click', guardarCuadre);
+    document.getElementById('btn-guardar')
+        ?.addEventListener('click', guardarCuadre);
 
-    const btnHistorial = document.getElementById('btn-historial');
-    if (btnHistorial) btnHistorial.addEventListener('click', verHistorial);
+    document.getElementById('btn-historial')
+        ?.addEventListener('click', verHistorial);
 
-    const cerrarModal = document.querySelector('.close-modal');
-    if (cerrarModal) {
-        cerrarModal.addEventListener('click', () => {
+    document.getElementById('btn-imprimir')
+        ?.addEventListener('click', imprimirCuadre);
+
+    // Cerrar historial.
+    document.querySelector('.close-modal')
+        ?.addEventListener('click', () => {
             const modal = document.getElementById('modal-historial');
+
             if (modal) modal.style.display = 'none';
         });
-    }
 
     window.addEventListener('click', event => {
         const modal = document.getElementById('modal-historial');
@@ -538,6 +522,7 @@ function addEventListeners() {
         }
     });
 
+    // Menú lateral.
     const btnReparto = document.getElementById('btn-reparto');
     const submenu = document.getElementById('submenu-reparto');
 
@@ -548,27 +533,19 @@ function addEventListeners() {
         });
     }
 
-    const btnImprimir = document.getElementById('btn-imprimir');
-    if (btnImprimir) {
-        btnImprimir.addEventListener('click', imprimirCuadre);
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    actualizarRowspanGastos();
-    addEventListeners();
-    updateCalculations();
-});
-
-// Detectar modificación manual del bono
-const inputBono = document.getElementById('bono');
-
-if (inputBono) {
-    inputBono.addEventListener('input', () => {
+    // Modificación manual del bono.
+    document.getElementById('bono')?.addEventListener('input', () => {
         bonoModificadoManualmente = true;
         updateCalculations();
     });
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarFecha();
+    actualizarRowspanGastos();
+    addEventListeners();
+    updateCalculations();
+});
 
 
 /* =========================
@@ -608,8 +585,7 @@ function guardarCuadre() {
     updateCalculations();
 
     const datos = recopilarDatosFormulario();
-    const fecha = datos.fecha;
-    const responsable = datos.responsable;
+    const { fecha, responsable } = datos;
 
     if (!fecha) {
         alert('❌ Por favor selecciona una fecha antes de guardar.');
@@ -623,6 +599,7 @@ function guardarCuadre() {
 
     const hayDatosFijos = CAMPOS_FIJOS.some(id => {
         const input = document.getElementById(id);
+
         return input && input.value.trim() !== '';
     });
 
@@ -637,8 +614,9 @@ function guardarCuadre() {
         return;
     }
 
-    let historial = getHistorial();
+    const historial = getHistorial();
 
+    // Actualizar un cuadre existente.
     if (cuadreEnEdicion !== null) {
         if (historial[cuadreEnEdicion]) {
             const duplicado = historial.some((cuadre, indice) =>
@@ -654,6 +632,7 @@ function guardarCuadre() {
 
             historial[cuadreEnEdicion] = datos;
             guardarHistorial(historial);
+
             cuadreEnEdicion = null;
 
             alert('✅ Cuadre actualizado exitosamente para ' + responsable);
@@ -663,6 +642,7 @@ function guardarCuadre() {
         cuadreEnEdicion = null;
     }
 
+    // Comprobar si ya existe un cuadre para esa fecha y responsable.
     const indexExistente = historial.findIndex(cuadre =>
         cuadre.fecha === fecha &&
         String(cuadre.responsable || '').toLowerCase() === responsable.toLowerCase()
@@ -695,12 +675,12 @@ function verHistorial() {
     if (historial.length === 0) {
         lista.innerHTML = '<div class="no-historial">No hay cuadres guardados</div>';
     } else {
-        /*
-         * Conserva el índice original para que los botones
-         * carguen y eliminen el registro correcto.
-         */
+        // Se conserva el índice original de cada registro.
         const ordenados = historial
-            .map((cuadre, indiceOriginal) => ({ cuadre, indiceOriginal }))
+            .map((cuadre, indiceOriginal) => ({
+                cuadre,
+                indiceOriginal
+            }))
             .sort((a, b) =>
                 new Date(b.cuadre.fecha) - new Date(a.cuadre.fecha)
             );
@@ -708,6 +688,7 @@ function verHistorial() {
         lista.innerHTML = ordenados.map(({ cuadre, indiceOriginal }) => `
             <div class="historial-item">
                 <h3>👤 ${escaparHTML(cuadre.responsable)} - 📅 ${escaparHTML(cuadre.fecha)}</h3>
+
                 <div class="historial-datos">
                     <div><strong>Ruta/Sede:</strong> ${escaparHTML(cuadre.rutaSede || 'N/A')}</div>
                     <div><strong>Subtotal Ventas:</strong> ${escaparHTML(cuadre.subtotalVentas || formatNumber(0))}</div>
@@ -717,6 +698,7 @@ function verHistorial() {
                     <div><strong>Total Final:</strong> ${escaparHTML(cuadre.totalFinal || formatNumber(0))}</div>
                     <div class="diferencia-highlight"><strong>Diferencia:</strong> ${escaparHTML(cuadre.diferencia || formatNumber(0))}</div>
                 </div>
+
                 <button type="button" onclick="cargarCuadre(${indiceOriginal})">✏️ CARGAR / EDITAR</button>
                 <button type="button" onclick="eliminarCuadre(${indiceOriginal})" class="btn-eliminar">🗑 ELIMINAR</button>
             </div>
@@ -744,12 +726,10 @@ function cargarCuadre(index) {
 
     cuadreEnEdicion = index;
 
-    /*
-     * Primero elimina las filas adicionales anteriores.
-     * Después reconstruye las filas guardadas.
-     */
+    // Restaurar primero la estructura inicial.
     restaurarFilasIniciales();
 
+    // Recuperar clientes y gastos, incluidos los registros antiguos.
     const clientesGuardados = Array.isArray(cuadre.clientes)
         ? cuadre.clientes
         : Array.from({ length: CLIENTES_INICIALES }, (_, indice) => ({
@@ -763,15 +743,23 @@ function cargarCuadre(index) {
             cuadre[`gastoMov${indice + 1}`] ?? 0
         );
 
-    ajustarFilasClientes(Math.max(CLIENTES_INICIALES, clientesGuardados.length));
+    ajustarFilasClientes(
+        Math.max(CLIENTES_INICIALES, clientesGuardados.length)
+    );
 
-    /*
-     * ajustarFilasClientes también crea un gasto por cada
-     * fila nueva; se ajusta luego a la cantidad guardada.
-     */
-    ajustarFilasGastos(Math.max(GASTOS_INICIALES, gastosGuardados.length));
+    // Agregar o eliminar gastos según los datos guardados.
+    ajustarFilasGastos(
+        Math.max(GASTOS_INICIALES, gastosGuardados.length)
+    );
 
-    setValue('fecha', cuadre.fecha || '');
+    // Recuperar campos principales.
+    CAMPOS_FIJOS.forEach(id => {
+        if (Object.prototype.hasOwnProperty.call(cuadre, id)) {
+            setValue(id, cuadre[id]);
+        }
+    });
+
+    // Compatibilidad con nombres de propiedades anteriores.
     setValue('total-ventas', cuadre['total-ventas'] ?? cuadre.totalVentas);
     setValue('fuera-ruta', cuadre.fueraRuta);
     setValue('campo-3', cuadre.campo3);
@@ -780,23 +768,20 @@ function cargarCuadre(index) {
     setValue('devoluciones', cuadre.devoluciones);
     setValue('dcto-mercaderia', cuadre.dctoMercaderia);
 
-    CAMPOS_FIJOS.forEach(id => {
-        if (Object.prototype.hasOwnProperty.call(cuadre, id)) {
-            setValue(id, cuadre[id]);
-        }
-    });
-
     const camposTexto = document.querySelectorAll('.input-field');
+
     if (camposTexto[0]) camposTexto[0].value = cuadre.responsable || '';
     if (camposTexto[1]) camposTexto[1].value = cuadre.rutaSede || '';
 
     obtenerFilasGastos().forEach((fila, indice) => {
         const input = fila.querySelector('input[id^="gasto-mov-"]');
+
         if (input) input.value = gastosGuardados[indice] ?? 0;
     });
 
     obtenerFilasClientes().forEach((fila, indice) => {
         const cliente = clientesGuardados[indice] || {};
+
         const nombre = fila.querySelector('.nombre-cliente');
         const importe = fila.querySelector('.importe-cliente');
 
@@ -808,6 +793,7 @@ function cargarCuadre(index) {
     updateCalculations();
 
     const modal = document.getElementById('modal-historial');
+
     if (modal) modal.style.display = 'none';
 
     alert('✅ Cuadre cargado. Edita y presiona GUARDAR.');
@@ -845,7 +831,11 @@ function eliminarCuadre(index) {
 ========================= */
 
 async function imprimirCuadre() {
+    let copia;
+
     try {
+        updateCalculations();
+
         const area = document.getElementById('area-imprimir');
 
         if (!area) {
@@ -858,12 +848,76 @@ async function imprimirCuadre() {
             return;
         }
 
-        const canvas = await html2canvas(area, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff'
+        // Crear una copia del contenido para imprimir.
+        copia = area.cloneNode(true);
+
+        copia.style.cssText = `
+            position: fixed;
+            left: -10000px;
+            top: 0;
+            width: ${area.getBoundingClientRect().width}px;
+            max-width: none;
+            margin: 0;
+            background: white;
+        `;
+
+        const selector = [
+            'input[type="number"]',
+            'input.nombre-cliente',
+            'input.input-label',
+            'input[type="date"]'
+        ].join(', ');
+
+        const originales = area.querySelectorAll(selector);
+        const duplicados = copia.querySelectorAll(selector);
+
+        originales.forEach((input, indice) => {
+            const duplicado = duplicados[indice];
+            if (!duplicado) return;
+
+            const estilo = getComputedStyle(input);
+            const texto = document.createElement('span');
+
+            const esNombre = input.classList.contains('nombre-cliente');
+            const esEtiqueta = input.classList.contains('input-label');
+            const alinearIzquierda = esNombre || esEtiqueta;
+
+            texto.textContent =
+                input.type === 'date' && input.value
+                    ? new Date(input.value + 'T00:00:00').toLocaleDateString('es-PE')
+                    : (input.value || '');
+
+            Object.assign(texto.style, {
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: alinearIzquierda ? 'flex-start' : 'flex-end',
+                textAlign: alinearIzquierda ? 'left' : 'right',
+                marginLeft: alinearIzquierda ? '0' : 'auto',
+                boxSizing: 'border-box',
+                width: `${input.offsetWidth}px`,
+                height: `${input.offsetHeight}px`,
+                padding: estilo.padding,
+                font: estilo.font,
+                color: estilo.color,
+                whiteSpace: 'nowrap',
+                background: 'transparent',
+                border: 'none'
+            });
+
+            duplicado.replaceWith(texto);
         });
 
+        document.body.appendChild(copia);
+
+        // Capturar el contenido.
+        const canvas = await html2canvas(copia, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false
+        });
+
+        // Crear el PDF.
         const { jsPDF } = window.jspdf;
 
         const pdf = new jsPDF({
@@ -876,38 +930,32 @@ async function imprimirCuadre() {
         const pageHeight = pdf.internal.pageSize.getHeight();
 
         const margen = 8;
-        const anchoDisponible = pageWidth - margen * 2;
-        const altoDisponible = pageHeight - margen * 2;
-
         const proporcion = canvas.width / canvas.height;
 
-        let ancho = anchoDisponible;
+        let ancho = pageWidth - margen * 2;
         let alto = ancho / proporcion;
 
-        if (alto > altoDisponible) {
-            alto = altoDisponible;
+        if (alto > pageHeight - margen * 2) {
+            alto = pageHeight - margen * 2;
             ancho = alto * proporcion;
         }
-
-        const x = (pageWidth - ancho) / 2;
-        const y = (pageHeight - alto) / 2;
 
         pdf.addImage(
             canvas.toDataURL('image/png'),
             'PNG',
-            x,
-            y,
+            (pageWidth - ancho) / 2,
+            (pageHeight - alto) / 2,
             ancho,
             alto
         );
 
-        const pdfBlob = pdf.output('blob');
-        const pdfUrl = URL.createObjectURL(pdfBlob);
-
-        window.open(pdfUrl, '_blank');
+        window.open(URL.createObjectURL(pdf.output('blob')), '_blank');
 
     } catch (error) {
         console.error(error);
         alert('Error al generar el PDF: ' + error.message);
+
+    } finally {
+        if (copia) copia.remove();
     }
 }

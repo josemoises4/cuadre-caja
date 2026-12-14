@@ -547,3 +547,16 @@ h2 {
         font-size: 22px;
     }
 }
+
+/* Submenú debajo de REPARTO */
+.user-name.has-submenu {
+    display: block;
+}
+
+.user-name.has-submenu > .arrow {
+    float: right;
+}
+
+.user-name.has-submenu > .submenu {
+    width: 100%;
+}

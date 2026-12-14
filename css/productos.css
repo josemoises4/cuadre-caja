@@ -410,3 +410,26 @@ body {
 .comentario-precios p {
     margin: 6px 0;
 }
+
+/* SIDEBAR: submenú debajo de REPARTO */
+.user-name.has-submenu {
+    display: block;
+}
+
+.user-name.has-submenu > .arrow {
+    float: right;
+}
+
+.user-name.has-submenu > .submenu {
+    display: none;
+    width: 100%;
+    padding: 5px 0 0 12px;
+}
+
+.user-name.has-submenu > .submenu.open {
+    display: block;
+}
+
+.user-name.has-submenu > .submenu .submenu-item {
+    display: block;
+}

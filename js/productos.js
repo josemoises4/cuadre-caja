@@ -1,18 +1,27 @@
 
-const formato = n => 'S/.' + n.toFixed(2).replace('.', ',');
+const formatearNumero = n => n.toFixed(2).replace('.', ',');
+const formato = n => `S/.${formatearNumero(n)}`;
 
+// Elementos del DOM
 const filas = document.querySelectorAll('tbody tr');
+const inputsCantidad = document.querySelectorAll('tbody input');
+
 const cantidadTotal = document.getElementById('cantidad-total');
 const totalGeneral = document.getElementById('total-general');
+
 const btnLimpiar = document.getElementById('btn-limpiar');
 const btnPdf = document.getElementById('btn-pdf');
 const btnCompartir = document.getElementById('btn-compartir');
-let pdfGenerado = null;
+
 const inputCliente = document.getElementById('cliente');
 const inputDni = document.getElementById('dni');
-
-// Notificaciones
 const notificacion = document.getElementById('notificacion');
+
+let pdfGenerado = null;
+
+// =========================
+//       NOTIFICACIONES
+// =========================
 
 function mostrarNotificacion(mensaje, tipo = 'exito') {
   if (!notificacion) {
@@ -24,14 +33,19 @@ function mostrarNotificacion(mensaje, tipo = 'exito') {
   notificacion.className = `notificacion ${tipo}`;
 }
 
+// =========================
+//        VALIDACIONES
+// =========================
+
 // El DNI solo acepta números
 inputDni.addEventListener('input', () => {
   inputDni.value = inputDni.value.replace(/\D/g, '');
 });
 
-/* =========================
-        MENÚ LATERAL
-========================= */
+// =========================
+//        MENÚ LATERAL
+// =========================
+
 const btnReparto = document.getElementById('btn-reparto');
 const submenu = document.getElementById('submenu-reparto');
 
@@ -40,49 +54,61 @@ btnReparto.addEventListener('click', () => {
   btnReparto.classList.toggle('open');
 });
 
-/* =========================
-          CÁLCULOS
-========================= */
+// =========================
+//          CÁLCULOS
+// =========================
+
 document.querySelectorAll('.precio').forEach(td => {
   td.textContent = formato(parseFloat(td.dataset.precio));
 });
 
 function calcular() {
-  let cant = 0, total = 0;
+  let cantidad = 0;
+  let total = 0;
 
   filas.forEach(fila => {
-    const q = parseInt(fila.querySelector('input').value) || 0;
-    const p = parseFloat(fila.querySelector('.precio').dataset.precio);
+    const input = fila.querySelector('input');
+    const precio = fila.querySelector('.precio');
+    const totalFila = fila.querySelector('.total');
 
-    fila.querySelector('.total').textContent = formato(q * p);
-    cant += q;
+    const q = parseInt(input.value, 10) || 0;
+    const p = parseFloat(precio.dataset.precio);
+
+    totalFila.textContent = formato(q * p);
+
+    cantidad += q;
     total += q * p;
   });
 
-  cantidadTotal.textContent = cant;
+  cantidadTotal.textContent = cantidad;
   totalGeneral.textContent = formato(total);
 }
 
-document.querySelectorAll('tbody input').forEach(i =>
-  i.addEventListener('input', calcular)
-);
+inputsCantidad.forEach(input => {
+  input.addEventListener('input', calcular);
+});
 
-/* =========================
-           LIMPIAR
-========================= */
+// =========================
+//           LIMPIAR
+// =========================
+
 btnLimpiar.addEventListener('click', () => {
-  document.querySelectorAll('tbody input').forEach(i => i.value = '');
+  inputsCantidad.forEach(input => {
+    input.value = '';
+  });
+
   inputCliente.value = '';
   inputDni.value = '';
+
   calcular();
 });
 
-/* =========================
-         GENERAR PDF
-   Formato ticket (80 mm) - NOTA DE PEDIDO
-========================= */
+// =========================
+//        GENERAR PDF
+// =========================
+
 btnPdf.addEventListener('click', async () => {
-  // Invalidar el PDF anterior antes de generar uno nuevo
+  // Invalidar el PDF anterior
   pdfGenerado = null;
   btnCompartir.disabled = true;
 
@@ -91,22 +117,29 @@ btnPdf.addEventListener('click', async () => {
     notificacion.textContent = '';
   }
 
-  // 1) Reunir solo los productos con cantidad
+  // Reunir productos seleccionados
   const seleccion = [];
-  let cant = 0, total = 0;
+  let cantidad = 0;
+  let total = 0;
 
   filas.forEach(fila => {
-    const q = parseInt(fila.querySelector('input').value) || 0;
+    const q = parseInt(fila.querySelector('input').value, 10) || 0;
+
     if (q <= 0) return;
 
-    const p = parseFloat(fila.querySelector('.precio').dataset.precio);
-    const cat = fila.dataset.categoria || '';
+    const p = parseFloat(
+      fila.querySelector('.precio').dataset.precio
+    );
+
+    const categoria = fila.dataset.categoria || '';
+
     const nombre = fila.querySelector('.producto').textContent
       .replace(/\s+/g, ' ')
       .trim();
 
-    seleccion.push({ cat, nombre, q, p });
-    cant += q;
+    seleccion.push({ categoria, nombre, q, p });
+
+    cantidad += q;
     total += q * p;
   });
 
@@ -126,10 +159,10 @@ btnPdf.addEventListener('click', async () => {
     return;
   }
 
-  // Abrir la pestaña dentro del clic para evitar que el navegador la bloquee
+  // Abrir la pestaña durante el clic
   const ventana = window.open('', '_blank');
 
-  // Elementos del ticket definidos en productos.html
+  // Elementos del ticket
   const area = document.getElementById('area-pdf');
   const tkLogo = document.getElementById('tk-logo');
   const tkLogoTexto = document.getElementById('tk-logo-texto');
@@ -140,28 +173,31 @@ btnPdf.addEventListener('click', async () => {
   const tkUnid = document.getElementById('tk-unid');
   const tkTotal = document.getElementById('tk-total');
 
-  const num = n => n.toFixed(2).replace('.', ',');
-
-  // 2) Rellenar el ticket con los datos
-  const llenar = conLogo => {
+  // Rellenar información del ticket
+  const llenarTicket = conLogo => {
     tkLogo.hidden = !conLogo;
     tkLogoTexto.hidden = conLogo;
 
-    tkCliente.textContent = inputCliente.value.trim().toUpperCase() || '-';
+    tkCliente.textContent =
+      inputCliente.value.trim().toUpperCase() || '-';
+
     tkDni.textContent = inputDni.value.trim() || '-';
     tkFecha.textContent = new Date().toLocaleString('es-PE');
-    tkUnid.textContent = cant;
+    tkUnid.textContent = cantidad;
     tkTotal.textContent = formato(total);
 
-    tkFilas.replaceChildren(...seleccion.map(s => {
+    tkFilas.replaceChildren(...seleccion.map(producto => {
       const tr = document.createElement('tr');
 
-      [
-        (s.cat ? s.cat + ' · ' : '') + s.nombre,
-        s.q,
-        num(s.p),
-        num(s.q * s.p)
-      ].forEach(valor => {
+      const valores = [
+        (producto.categoria ? producto.categoria + ' · ' : '') +
+          producto.nombre,
+        producto.q,
+        formatearNumero(producto.p),
+        formatearNumero(producto.q * producto.p)
+      ];
+
+      valores.forEach(valor => {
         const td = document.createElement('td');
         td.textContent = valor;
         tr.appendChild(td);
@@ -171,9 +207,9 @@ btnPdf.addEventListener('click', async () => {
     }));
   };
 
-  // 3) Convertir a imagen
-  const capturar = async conLogo => {
-    llenar(conLogo);
+  // Convertir el ticket en imagen
+  const capturarTicket = async conLogo => {
+    llenarTicket(conLogo);
 
     const canvas = await html2canvas(area, {
       scale: 3,
@@ -188,7 +224,7 @@ btnPdf.addEventListener('click', async () => {
   };
 
   try {
-    // Usar el logo en base64 si está disponible
+    // Intentar cargar el logo en base64
     if (typeof LOGO_ARTIKA !== 'undefined' && LOGO_ARTIKA) {
       try {
         if (tkLogo.src !== LOGO_ARTIKA) {
@@ -196,36 +232,39 @@ btnPdf.addEventListener('click', async () => {
         }
 
         await tkLogo.decode();
-      } catch (e) {
-        console.warn('No se pudo leer el logo de logo.js', e);
+      } catch (error) {
+        console.warn('No se pudo leer el logo de logo.js', error);
       }
     }
 
     const logoCargado = tkLogo.complete && tkLogo.naturalWidth > 0;
 
     if (!logoCargado) {
-      console.warn('No se encontró img/artika-logo.png; el PDF se genera sin logo.');
+      console.warn(
+        'No se encontró img/artika-logo.png; el PDF se genera sin logo.'
+      );
     }
 
     let resultado;
 
     try {
-      resultado = await capturar(logoCargado);
-    } catch (e) {
+      resultado = await capturarTicket(logoCargado);
+    } catch (error) {
       console.warn(
         'No se pudo capturar el logo. Se intentará generar el PDF sin logo.',
-        e
+        error
       );
 
-      resultado = await capturar(false);
+      resultado = await capturarTicket(false);
     }
 
     const { canvas, dataUrl } = resultado;
 
-    // 4) PDF en una sola página tipo ticket de 80 mm
-    const { jsPDF } = window.jspdf;
+    // Crear PDF de 80 mm
     const anchoMM = 80;
     const altoMM = canvas.height * anchoMM / canvas.width;
+
+    const { jsPDF } = window.jspdf;
 
     const pdf = new jsPDF({
       orientation: altoMM > anchoMM ? 'portrait' : 'landscape',
@@ -235,7 +274,7 @@ btnPdf.addEventListener('click', async () => {
 
     pdf.addImage(dataUrl, 'PNG', 0, 0, anchoMM, altoMM);
 
-    // 5) Crear el PDF con el nombre del cliente
+    // Preparar archivo PDF
     const pdfBlob = pdf.output('blob');
 
     const nombreCliente = inputCliente.value
@@ -253,7 +292,7 @@ btnPdf.addEventListener('click', async () => {
       { type: 'application/pdf' }
     );
 
-    // Abrir el PDF en otra pestaña sin descargarlo automáticamente
+    // Mostrar PDF en otra pestaña
     const url = URL.createObjectURL(pdfBlob);
 
     if (ventana) {
@@ -283,10 +322,10 @@ btnPdf.addEventListener('click', async () => {
   }
 });
 
+// =========================
+//        COMPARTIR PDF
+// =========================
 
-/* =========================
-        COMPARTIR PDF
-========================= */
 btnCompartir.addEventListener('click', async () => {
   if (!pdfGenerado) {
     mostrarNotificacion('Primero debes generar el PDF.', 'error');
@@ -294,7 +333,7 @@ btnCompartir.addEventListener('click', async () => {
   }
 
   try {
-    // Intentar compartir el archivo PDF desde el teléfono
+    // Compartir archivo PDF
     if (
       navigator.share &&
       navigator.canShare &&
@@ -312,8 +351,6 @@ btnCompartir.addEventListener('click', async () => {
       return;
     }
 
-    // Si el navegador no permite compartir archivos,
-    // informar al usuario en vez de descargar automáticamente.
     mostrarNotificacion(
       'Tu navegador no permite compartir el PDF directamente. Abre la página desde Chrome o Safari y utiliza una conexión HTTPS.',
       'error'

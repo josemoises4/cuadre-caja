@@ -507,31 +507,5 @@
 <!-- JAVASCRIPT PRINCIPAL -->
 <script src="js/cuadre.js"></script>
 
-<!-- FECHA ACTUAL -->
-<script>
-    const fechaInput = document.getElementById("fecha");
-    const diaSpan = document.getElementById("dia-semana");
-
-    const hoy = new Date();
-
-    fechaInput.value = [
-        hoy.getFullYear(),
-        String(hoy.getMonth() + 1).padStart(2, "0"),
-        String(hoy.getDate()).padStart(2, "0")
-    ].join("-");
-
-    const dias = [
-        "Domingo",
-        "Lunes",
-        "Martes",
-        "Miércoles",
-        "Jueves",
-        "Viernes",
-        "Sábado"
-    ];
-
-    diaSpan.textContent = dias[hoy.getDay()];
-</script>
-
 </body>
 </html>
