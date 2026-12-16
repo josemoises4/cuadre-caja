@@ -210,6 +210,15 @@ export function crearModuloListado({
                                 >
                                     <img src="img/borrar.png" alt="Eliminar">
                                 </button>
+
+                                <button
+                                    class="button-copy icon-button"
+                                    type="button"
+                                    data-copy="${escaparHTML(cliente.id)}"
+                                    title="Copiar datos del cliente"
+                                >
+                                    <img src="img/copiar.png" alt="Copiar">
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -242,10 +251,43 @@ export function crearModuloListado({
         $('tabla-clientes').addEventListener('click', async evento => {
             const editButton = evento.target.closest('[data-edit]');
             const deleteButton = evento.target.closest('[data-delete]');
+            const copyButton = evento.target.closest('[data-copy]');
 
             const editId = editButton?.dataset.edit;
             const deleteId = deleteButton?.dataset.delete;
+            const copyId = copyButton?.dataset.copy;
 
+            // COPIAR DATOS DEL CLIENTE
+            if (copyId) {
+                const cliente = obtenerClientePorId(copyId);
+
+                if (!cliente) return;
+
+                const datos = [
+                    `CLIENTE: ${texto(cliente.cliente)}`,
+                    `DISTRITO: ${texto(cliente.distrito)}`,
+                    `UBICACION: ${texto(cliente.ubicacion)}`,
+                    `VENDEDOR: ${texto(cliente.vendedor)}`
+                ].join('\n');
+
+                try {
+                    await navigator.clipboard.writeText(datos);
+
+                    mostrarMensaje(
+                        'list-message',
+                        'Datos del cliente copiados correctamente.'
+                    );
+                } catch (error) {
+                    mostrarMensaje(
+                        'list-message',
+                        'No se pudieron copiar los datos del cliente.',
+                        'error'
+                    );
+                }
+
+                return;
+            }
+            
             if (editId) {
                 const cliente = obtenerClientePorId(editId);
 
