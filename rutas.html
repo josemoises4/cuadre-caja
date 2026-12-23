@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176b45">
+
+    <title>Rutas - ARTIKA</title>
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="global/global.css">
+    <link rel="stylesheet" href="css/rutas.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="css/mapa-rutas.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- Menú lateral -->
+        <aside class="sidebar">
+
+            <div class="logo-box">
+                <img src="img/artika-logo.png" alt="LOGO ARTIKA">
+            </div>
+
+            <ul class="user-list">
+
+                <li class="user-name has-submenu open" id="btn-reparto">
+                    REPARTO
+                    <span class="arrow">▾</span>
+
+                    <ul class="submenu open" id="submenu-reparto">
+                        <li class="submenu-item">
+                            <a href="productos.html">PRODUCTOS</a>
+                        </li>
+
+                        <li class="submenu-item">
+                            <a href="index.html">CUADRE DIGITAL</a>
+                        </li>
+
+                        <li class="submenu-item">
+                            <a href="clientes.html">CLIENTES</a>
+                        </li>
+
+                        <li class="submenu-item active">
+                            <a href="rutas.html">RUTAS</a>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+
+            <!-- Encabezado -->
+            <header class="page-header">
+
+                <div>
+                    <p class="eyebrow">ARTIKA / REPARTO</p>
+                    <h1>Rutas de reparto</h1>
+
+                    <p class="subtitle">
+                        Selecciona los clientes que realizaron pedidos y organiza el recorrido.
+                    </p>
+                </div>
+
+                <button
+                    id="btn-cerrar-sesion"
+                    class="button button-light hidden"
+                    type="button"
+                >
+                    Cerrar sesión
+                </button>
+
+            </header>
+
+            <!-- Inicio de sesión -->
+            <section id="login-panel" class="panel login-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Iniciar sesión</h2>
+                        <p>Ingresa con tu usuario de Supabase.</p>
+                    </div>
+                </div>
+
+                <form id="form-login" class="login-form">
+
+                    <label>
+                        Correo electrónico
+                        <input
+                            id="login-email"
+                            type="email"
+                            autocomplete="username"
+                            required
+                            placeholder="tu correo"
+                        >
+                    </label>
+
+                    <label>
+                        Contraseña
+                        <input
+                            id="login-password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Tu contraseña"
+                        >
+                    </label>
+
+                    <button class="button button-primary" type="submit">
+                        Ingresar
+                    </button>
+
+                    <p
+                        id="login-error"
+                        class="message error hidden"
+                        role="alert"
+                    ></p>
+
+                </form>
+
+            </section>
+
+            <!-- Aplicación -->
+            <div id="app-panel" class="hidden">
+
+                <!-- Filtros de ruta -->
+                <section class="panel filters-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Configuración de ruta</h2>
+                            <p>Selecciona el chofer y el día de reparto.</p>
+                        </div>
+                    </div>
+
+                    <div class="filters-grid">
+
+                        <label>
+                            Chofer
+                            <select id="filtro-chofer">
+                                <option value="">Seleccionar chofer</option>
+                                <option value="LIZARDO">LIZARDO</option>
+                                <option value="LENIN">LENIN</option>
+                                <option value="ELVIS">ELVIS</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Día de reparto
+                            <select id="filtro-dia">
+                                <option value="">Seleccionar día</option>
+                                <option value="LUNES">LUNES</option>
+                                <option value="MARTES">MARTES</option>
+                                <option value="MIERCOLES">MIÉRCOLES</option>
+                                <option value="JUEVES">JUEVES</option>
+                                <option value="VIERNES">VIERNES</option>
+                                <option value="SABADO">SÁBADO</option>
+                                <option value="DOMINGO">DOMINGO</option>
+                            </select>
+                        </label>
+
+                        <div class="filter-action">
+                            <button
+                                id="btn-cargar-clientes"
+                                class="button button-primary"
+                                type="button"
+                            >
+                                Cargar clientes
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <p
+                        id="estado-carga"
+                        class="message hidden"
+                        role="status"
+                    ></p>
+
+                </section>
+
+                <!-- Selección de clientes -->
+                <section class="panel">
+
+                    <div class="list-heading">
+
+                        <div>
+                            <h2>Clientes asignados</h2>
+                            <p>Marca únicamente los clientes que realizaron pedidos.</p>
+                        </div>
+
+                        <div class="selection-tools">
+
+                            <span id="contador-seleccionados" class="selection-count">
+                                0 seleccionados
+                            </span>
+
+                            <button
+                                id="btn-retener"
+                                class="button button-light"
+                                type="button"
+                                disabled
+                            >
+                                Retener clientes
+                            </button>
+
+                            <button
+                                id="btn-seleccionar-todos"
+                                class="button button-light"
+                                type="button"
+                            >
+                                Seleccionar todos
+                            </button>
+
+                            <button
+                                id="btn-limpiar-seleccion"
+                                class="button button-light"
+                                type="button"
+                            >
+                                Limpiar
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Buscador de clientes -->
+                    <div class="client-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="buscador-clientes"
+                            placeholder="Buscar por nombre, código o distrito..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- Listado de clientes -->
+                    <div id="lista-clientes-ruta" class="route-clients empty-state">
+                        Selecciona un chofer y un día para cargar los clientes.
+                    </div>
+
+                </section>
+
+                <!-- Generación de recorrido -->
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Generar recorrido</h2>
+                            <p>Elige cómo deseas ordenar los clientes seleccionados.</p>
+                        </div>
+                    </div>
+
+                    <div class="route-actions">
+
+                        <button
+                            id="btn-ubicacion"
+                            class="button button-light"
+                            type="button"
+                        >
+                            <span aria-hidden="true">◎</span>
+                            Obtener mi ubicación
+                        </button>
+
+                        <button
+                            id="btn-ruta-manual"
+                            class="button button-primary"
+                            type="button"
+                        >
+                            Ruta manual
+                        </button>
+
+                        <button
+                            id="btn-ruta-auto"
+                            class="button button-automatic"
+                            type="button"
+                        >
+                            <span aria-hidden="true">⟳</span>
+                            Recalcular automáticamente
+                        </button>
+
+                    </div>
+
+                    <p
+                        id="estado-ruta"
+                        class="message hidden"
+                        role="status"
+                    ></p>
+
+                    <div id="resumen-ruta" class="route-summary hidden"></div>
+
+                    <button
+                        id="btn-google-maps"
+                        class="button button-primary hidden"
+                        type="button"
+                    >
+                        Abrir recorrido en Google Maps
+                    </button>
+
+                    <!-- Mapa y orden de visitas -->
+                    <div class="map-layout">
+
+                        <div id="mapa-ruta" aria-label="Mapa de la ruta"></div>
+
+                        <div class="route-order-panel">
+                            <h3>Orden de visitas</h3>
+
+                            <ol id="orden-ruta">
+                                <li class="empty-state">
+                                    Todavía no se ha generado una ruta.
+                                </li>
+                            </ol>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Librerías externas -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Lógica de rutas -->
+    <script type="module" src="js/rutas.js"></script>
+
+</body>
+</html>
