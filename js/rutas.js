@@ -60,7 +60,7 @@ let marcadorChofer = null;
 // Clave gratuita de CARTO para un mapa de colores más suaves.
 // Si se deja vacía, se usa OpenStreetMap como hasta ahora.
 // Se obtiene en https://carto.com/basemaps/apikey/
-const CARTO_API_KEY = '';
+const CARTO_API_KEY = 'cb1_5ure_1_c97ca7a59cc692298f7567cd';
 
 // Memoria local: permite recuperar la selección y la ruta
 // después de actualizar la página.
@@ -631,6 +631,20 @@ function limpiarVistaRuta() {
 function extraerCoordenadas(urlOriginal) {
   if (!urlOriginal) return null;
 
+  // Coordenadas pegadas directamente, por ejemplo: -12.1121, -77.0183
+  const directas = String(urlOriginal).trim().match(
+    /^\(?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*\)?$/
+  );
+
+  if (directas) {
+    const lat = Number(directas[1]);
+    const lng = Number(directas[2]);
+
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      return { lat, lng };
+    }
+  }
+
   try {
     const textoOriginal = String(urlOriginal).trim();
 
@@ -721,6 +735,100 @@ function obtenerCoordenadasCliente(cliente) {
 // ------------------------------------------------------------
 
 
+// Supabase devuelve como máximo 1000 filas por consulta (valor
+// predeterminado). Se piden solo las del chofer y por bloques,
+// para que ningún cliente se quede fuera.
+async function consultarClientesChofer(chofer) {
+  const clientes = [];
+
+  while (true) {
+    const { data, error } = await db
+      .from('clientes')
+      .select(`
+        id,
+        codigo,
+        cliente,
+        distrito,
+        ubicacion,
+        latitud,
+        longitud,
+        referencia,
+        por_orden,
+        dia_semana,
+        chofer
+      `)
+      .ilike('chofer', `%${chofer}%`)
+      .order('codigo', { ascending: true })
+      .order('id', { ascending: true })
+      .range(clientes.length, clientes.length + 999);
+
+    if (error) throw error;
+
+    // Se detiene con un bloque vacío: así funciona aunque el
+    // proyecto tenga un límite menor de 1000.
+    if (!data?.length) return clientes;
+
+    clientes.push(...data);
+  }
+}
+
+
+// Completa las coordenadas de los enlaces cortos mediante la
+// Edge Function "resolver-ubicacion" y las guarda en Supabase,
+// así cada enlace se procesa una sola vez.
+async function completarCoordenadas(clientes, solicitud) {
+  const faltantes = clientes.filter(
+    cliente =>
+      !obtenerCoordenadasCliente(cliente) &&
+      /(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(cliente.ubicacion || '')
+  );
+
+  let sinGuardar = 0;
+
+  for (const [indice, cliente] of faltantes.entries()) {
+    if (solicitud !== solicitudClientes) return 0;
+
+    mostrarMensaje(
+      estadoCarga,
+      `Obteniendo ubicaciones: ${indice + 1} de ${faltantes.length}...`
+    );
+
+    const { data, error } = await db.functions.invoke('resolver-ubicacion', {
+      body: { url: cliente.ubicacion }
+    });
+
+    // Si la función falla o no está instalada, no seguir insistiendo.
+    if (error) {
+      console.warn('No se pudo usar resolver-ubicacion:', error);
+      break;
+    }
+
+    if (!Number.isFinite(data?.lat) || !Number.isFinite(data?.lng)) {
+      console.warn('Enlace sin coordenadas:', cliente.cliente, data);
+      continue;
+    }
+
+    cliente.latitud = data.lat;
+    cliente.longitud = data.lng;
+
+    const guardado = await db
+      .from('clientes')
+      .update({ latitud: data.lat, longitud: data.lng })
+      .eq('id', cliente.id)
+      .select('id');
+
+    if (guardado.error || !guardado.data?.length) {
+      console.warn('No se guardaron las coordenadas:', guardado.error);
+      sinGuardar++;
+    }
+  }
+
+  ocultarMensaje(estadoCarga);
+
+  return sinGuardar;
+}
+
+
 async function cargarClientes() {
   ocultarMensaje(estadoCarga);
   ocultarMensaje(estadoRuta);
@@ -762,24 +870,7 @@ async function cargarClientes() {
   mostrarPaginacion(0);
 
   try {
-    const { data, error } = await db
-      .from('clientes')
-      .select(`
-        id,
-        codigo,
-        cliente,
-        distrito,
-        ubicacion,
-        latitud,
-        longitud,
-        referencia,
-        por_orden,
-        dia_semana,
-        chofer
-      `)
-      .order('codigo', { ascending: true });
-
-    if (error) throw error;
+    const data = await consultarClientesChofer(chofer);
 
     if (solicitudActual !== solicitudClientes) return;
 
@@ -798,6 +889,13 @@ async function cargarClientes() {
         ...cliente,
         _posicionOriginal: indice
       }));
+
+    const sinGuardar = await completarCoordenadas(
+      clientesDelDia,
+      solicitudActual
+    );
+
+    if (solicitudActual !== solicitudClientes) return;
 
     // Consultar el progreso semanal.
     const consultaCorrecta = await cargarVisitasRuta(
@@ -883,6 +981,14 @@ async function cargarClientes() {
     }
 
     if (clientesRetenidos) restaurarRutaDibujada(memoria.ruta);
+
+    if (sinGuardar) {
+      mostrarMensaje(
+        estadoCarga,
+        `Se obtuvieron ubicaciones, pero ${sinGuardar} no se pudieron guardar. Revisa los permisos de la tabla clientes.`,
+        'error'
+      );
+    }
 
   } catch (error) {
     console.error('Error al cargar clientes:', error);
